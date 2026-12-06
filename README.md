@@ -43,6 +43,9 @@ A page has one element for the surface, and the element has an id:
 Then a frame is four steps: listen, run, clear, play.
 
 ```moonbit
+let now = 0.0
+let dt = 0.016
+let mut clicks = 0
 let surface : @canvas.Canvas = @canvas.Canvas::new()
 let context = @ctx.Ctx::new(surface)
 surface.listen()

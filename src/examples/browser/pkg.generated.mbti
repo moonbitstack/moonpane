@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonpane/examples/browser"
+
+// Values
+pub fn start() -> Unit
+
+pub fn start_html() -> Unit
+
+pub fn start_view() -> Unit
+
+pub fn start_view_html() -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
