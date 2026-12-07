@@ -71,12 +71,26 @@
       },
     };
 
+    // The theme is part of the state, so a click on the frame's own Dark or
+    // Light control can be told apart from the host pushing its light in: the
+    // host's message sets known first, the frame's own click does not.
+    const themeOf = (line) => {
+      const hit = /(?:^|&)theme=([01])(?:&|$)/.exec(line || "");
+      return hit ? hit[1] === "1" : null;
+    };
+    let known = dark;
+
     if (state() !== null) {
       setInterval(() => {
         const now = state();
         if (now !== null && now !== last) {
           last = now;
           tell({ type: "moonpane-state", back, state: now });
+          const picked = themeOf(now);
+          if (picked !== null && picked !== known) {
+            known = picked;
+            tell({ type: "moonpane-theme-pick", back, dark: picked });
+          }
         }
       }, 150);
     }
@@ -86,6 +100,7 @@
       if (!data || typeof data !== "object") return;
       if (data.type === "moonpane-theme") {
         theme(data.dark);
+        known = Boolean(data.dark);
       } else if (data.type === "moonpane-apply" && typeof engine.demo_apply === "function") {
         if (state() !== data.state) {
           engine.demo_apply(data.state);

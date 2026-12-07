@@ -136,6 +136,12 @@
         if (pill) pill.textContent = `Canvas2D · ${Number(data.dpr).toFixed(1)}x`;
         const note = document.getElementById("canvas-note");
         if (note) note.textContent = `${Number(data.dpr).toFixed(2)} dpr`;
+      } else if (data.type === "moonpane-theme-pick") {
+        // The visitor reached for the Dark or Light control inside one of the
+        // surfaces. The sheet follows it, and the other surface follows the
+        // sheet, so all three are lit the same way.
+        const now = root.dataset.resolvedTheme === "dark";
+        if (Boolean(data.dark) !== now) paintTheme(data.dark ? "dark" : "light", true);
       } else if (data.type === "moonpane-ready") {
         post(event.source === html.contentWindow ? html : canvas, {
           type: "moonpane-theme",
