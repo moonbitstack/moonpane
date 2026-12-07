@@ -2,6 +2,10 @@
 package "moonbitstack/moonpane/examples/browser"
 
 // Values
+pub fn demo_apply(String) -> Unit
+
+pub fn demo_state() -> String
+
 pub fn set_demo_dark(Bool) -> Unit
 
 pub fn start() -> Unit

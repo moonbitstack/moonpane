@@ -1,23 +1,27 @@
+// The page's own machinery: the room's light, the two languages, the two
+// vitrines talking to each other, and the small conveniences around them.
+
 (() => {
-  const THEME_KEY = "moonpane_theme_mode";
-  const TZ_KEY = "moonpane_tz";
-  const LANG_KEY = "moonpane_lang";
+  const THEME_KEY = "moonpane_theme";
+  const TZ_KEY = "moonpane_timezone";
+  const LANG_KEY = "moonpane_language";
   const root = document.documentElement;
 
-  const markScroll = () => root.classList.toggle("at-top", window.scrollY === 0);
-  window.addEventListener("scroll", markScroll, { passive: true });
-  markScroll();
+  const atTop = () => root.classList.toggle("at-top", window.scrollY <= 2);
+  addEventListener("scroll", atTop, { passive: true });
+  atTop();
 
   function detectLang() {
     const saved = sessionStorage.getItem(LANG_KEY);
     if (saved === "zh" || saved === "en") return saved;
-    const primary = String((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
-    if (primary.startsWith("zh")) return "zh";
-    if (primary.startsWith("en")) return "en";
+    const first = String(
+      (navigator.languages && navigator.languages[0]) || navigator.language || ""
+    ).toLowerCase();
+    if (first.startsWith("zh")) return "zh";
     return "en";
   }
 
-  function defaultTz() {
+  function browserZone() {
     try {
       return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
     } catch (_) {
@@ -25,175 +29,295 @@
     }
   }
 
-  function hourInTz(tz) {
+  function hourIn(zone) {
     try {
       const parts = new Intl.DateTimeFormat("en-GB", {
         hour: "numeric",
         hour12: false,
-        timeZone: tz,
+        timeZone: zone,
       }).formatToParts(new Date());
-      const h = parts.find((p) => p.type === "hour");
-      return h ? Number(h.value) % 24 : new Date().getHours();
+      const hour = parts.find((part) => part.type === "hour");
+      return hour ? Number(hour.value) % 24 : new Date().getHours();
     } catch (_) {
       return new Date().getHours();
     }
   }
 
-  function resolveTheme(mode, tz) {
+  function resolve(mode, zone) {
     if (mode === "light" || mode === "dark") return mode;
-    if (mode === "scheduled") {
-      const h = hourInTz(tz);
-      return h >= 7 && h < 19 ? "light" : "dark";
-    }
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+    if (mode === "scheduled") return hourIn(zone) >= 7 && hourIn(zone) < 19 ? "light" : "dark";
+    return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
 
-  function applyTheme(mode, persist = true) {
-    const tz = sessionStorage.getItem(TZ_KEY) || defaultTz();
+  function paintTheme(mode, persist = true) {
+    const zone = sessionStorage.getItem(TZ_KEY) || browserZone();
     if (persist) sessionStorage.setItem(THEME_KEY, mode);
-    const resolved = resolveTheme(mode, tz);
+    const lit = resolve(mode, zone);
     root.dataset.themeMode = mode;
-    root.dataset.resolvedTheme = resolved;
-    document.querySelectorAll("[data-theme-opt]").forEach((btn) => {
-      btn.setAttribute("aria-pressed", btn.dataset.themeOpt === mode ? "true" : "false");
+    root.dataset.resolvedTheme = lit;
+    document.querySelectorAll("[data-theme-opt]").forEach((option) => {
+      option.setAttribute("aria-pressed", option.dataset.themeOpt === mode ? "true" : "false");
     });
-    const lbl = document.getElementById("glaze-mode-label");
-    if (lbl) {
-      const en = { system: "Auto", light: "Ivory", dark: "Vitrine", scheduled: "Timed" };
-      const zh = { system: "随系统", light: "白瓷", dark: "夜展", scheduled: "定时" };
-      lbl.textContent = ((root.dataset.lang === "zh" ? zh : en)[mode]) || "Auto";
+    const label = document.getElementById("glaze-mode-label");
+    if (label) {
+      const words = {
+        system: ["Room", "随室"],
+        light: ["Day", "日光"],
+        dark: ["Night", "夜灯"],
+        scheduled: ["Clock", "按时"],
+      };
+      label.textContent = (words[mode] || words.system)[root.dataset.lang === "zh" ? 1 : 0];
     }
-    if (typeof window.onPorcelainTheme === "function") {
-      window.onPorcelainTheme(resolved === "dark");
-    }
+    if (typeof window.onPorcelainTheme === "function") window.onPorcelainTheme(lit === "dark");
+    frames().forEach((frame) => post(frame, { type: "moonpane-theme", dark: lit === "dark" }));
   }
 
-  function applyLang(lang, persist = true) {
+  function paintLang(lang, persist = true) {
     if (persist) sessionStorage.setItem(LANG_KEY, lang);
     root.dataset.lang = lang;
     root.lang = lang === "zh" ? "zh-CN" : "en";
-    document.querySelectorAll("[data-en][data-zh]").forEach((el) => {
-      el.textContent = lang === "zh" ? el.dataset.zh : el.dataset.en;
+    document.querySelectorAll("[data-en][data-zh]").forEach((node) => {
+      node.textContent = lang === "zh" ? node.dataset.zh : node.dataset.en;
     });
-    document.querySelectorAll("[data-placeholder-en][data-placeholder-zh]").forEach((el) => {
-      el.setAttribute("placeholder", lang === "zh" ? el.dataset.placeholderZh : el.dataset.placeholderEn);
+    document.querySelectorAll("[data-placeholder-en][data-placeholder-zh]").forEach((node) => {
+      node.setAttribute(
+        "placeholder",
+        lang === "zh" ? node.dataset.placeholderZh : node.dataset.placeholderEn
+      );
     });
-    const btn = document.getElementById("lang-toggle");
-    if (btn) btn.textContent = lang === "zh" ? "EN" : "中文";
-    applyTheme(root.dataset.themeMode || "system", false);
+    const button = document.getElementById("lang-toggle");
+    if (button) button.textContent = lang === "zh" ? "EN" : "中文";
+    const search = document.getElementById("catalogue-search");
+    if (search) {
+      search.setAttribute(
+        "aria-label",
+        lang === "zh" ? "按名称筛选声明" : "Filter declarations by name"
+      );
+    }
+    paintTheme(root.dataset.themeMode || "system", false);
   }
 
-  const params = new URLSearchParams(window.location.search);
-  const initMode = params.get("theme") || sessionStorage.getItem(THEME_KEY) || "system";
-  const initLang = params.get("lang") || detectLang();
-  root.dataset.themeMode = initMode;
-  root.dataset.resolvedTheme = resolveTheme(initMode, sessionStorage.getItem(TZ_KEY) || defaultTz());
-  root.dataset.lang = initLang;
-  root.lang = initLang === "zh" ? "zh-CN" : "en";
+  function frames() {
+    return ["frame-html", "frame-canvas"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+  }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    const tz = document.getElementById("tz-picker");
-    if (tz) {
-      const cur = sessionStorage.getItem(TZ_KEY) || defaultTz();
-      const zones = [cur, "UTC", "Asia/Shanghai", "Asia/Tokyo", "Europe/London", "America/New_York"].filter(
-        (v, i, a) => v && a.indexOf(v) === i
-      );
-      tz.innerHTML = zones.map((z) => `<option value="${z}">${z}</option>`).join("");
-      tz.value = cur;
-      tz.addEventListener("change", () => {
-        sessionStorage.setItem(TZ_KEY, tz.value);
-        applyTheme(root.dataset.themeMode || "system", false);
-      });
-    }
+  function post(frame, message) {
+    if (frame && frame.contentWindow) frame.contentWindow.postMessage(message, "*");
+  }
 
-    const trig = document.getElementById("glaze-trigger");
-    const pop = document.getElementById("glaze-popover");
-    if (trig && pop) {
-      trig.addEventListener("click", (e) => {
-        e.stopPropagation();
-        pop.classList.toggle("is-open");
-      });
-      document.addEventListener("click", (e) => {
-        if (!pop.contains(e.target) && e.target !== trig) pop.classList.remove("is-open");
-      });
-    }
+  function other(back) {
+    return document.getElementById(back === "html" ? "frame-canvas" : "frame-html");
+  }
 
-    document.querySelectorAll("[data-theme-opt]").forEach((b) => {
-      b.addEventListener("click", () => applyTheme(b.dataset.themeOpt, true));
+  // Both vitrines run the same program from the same starting state. Whatever
+  // one of them changes is copied to the other, so the pair behaves as one
+  // interface seen through two media rather than as two demonstrations.
+  function mirror() {
+    const html = document.getElementById("frame-html");
+    const canvas = document.getElementById("frame-canvas");
+    if (!html || !canvas) return;
+
+    const dark = root.dataset.resolvedTheme === "dark" ? "1" : "0";
+    html.src = `./vitrine-frame.html?backend=html&dark=${dark}`;
+    canvas.src = `./vitrine-frame.html?backend=canvas&dark=${dark}`;
+
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (!data || typeof data !== "object") return;
+      if (data.type === "moonpane-state") {
+        const twin = other(data.back);
+        if (twin) post(twin, { type: "moonpane-apply", state: data.state });
+      } else if (data.type === "moonpane-count") {
+        countNodes();
+      } else if (data.type === "moonpane-dpr") {
+        const pill = document.getElementById("canvas-dpr-pill");
+        if (pill) pill.textContent = `Canvas2D · ${Number(data.dpr).toFixed(1)}x`;
+        const note = document.getElementById("canvas-note");
+        if (note) note.textContent = `${Number(data.dpr).toFixed(2)} dpr`;
+      } else if (data.type === "moonpane-ready") {
+        post(event.source === html.contentWindow ? html : canvas, {
+          type: "moonpane-theme",
+          dark: root.dataset.resolvedTheme === "dark",
+        });
+      }
     });
 
-    const langBtn = document.getElementById("lang-toggle");
-    if (langBtn) {
-      langBtn.addEventListener("click", () => applyLang(root.dataset.lang === "zh" ? "en" : "zh", true));
-    }
+    window.onPorcelainTheme = (isDark) => {
+      [html, canvas].forEach((frame) => post(frame, { type: "moonpane-theme", dark: isDark }));
+    };
 
-    if (window.matchMedia) {
-      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-        if ((root.dataset.themeMode || "system") === "system") applyTheme("system", false);
+    // The element surface is same-origin, so the count is read from the
+    // document itself rather than round-tripped through it.
+    const countNodes = () => {
+      const pill = document.getElementById("dom-node-pill");
+      if (!pill) return;
+      try {
+        const root = html.contentDocument && html.contentDocument.getElementById("moonegui");
+        if (root) pill.textContent = `${root.querySelectorAll("*").length} nodes`;
+      } catch (_) {}
+    };
+    setInterval(countNodes, 600);
+    countNodes();
+  }
+
+  // The lamp: four states of light and the clock's own zone.
+  function wireLamp() {
+    const trigger = document.getElementById("glaze-trigger");
+    const popover = document.getElementById("glaze-popover");
+    if (!trigger || !popover) return;
+
+    trigger.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const open = !popover.classList.contains("is-open");
+      popover.classList.toggle("is-open", open);
+      trigger.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("click", (event) => {
+      if (!popover.contains(event.target) && event.target !== trigger) {
+        popover.classList.remove("is-open");
+        trigger.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        popover.classList.remove("is-open");
+        trigger.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    const picker = document.getElementById("tz-picker");
+    if (picker) {
+      const here = sessionStorage.getItem(TZ_KEY) || browserZone();
+      const zones = [here, "UTC", "Asia/Shanghai", "Asia/Tokyo", "Europe/London", "America/New_York"]
+        .filter((zone, index, all) => zone && all.indexOf(zone) === index);
+      picker.innerHTML = zones.map((zone) => `<option value="${zone}">${zone}</option>`).join("");
+      picker.value = here;
+      picker.addEventListener("change", () => {
+        sessionStorage.setItem(TZ_KEY, picker.value);
+        paintTheme(root.dataset.themeMode || "system", false);
       });
     }
+  }
 
-    document.querySelectorAll("[data-copy]").forEach((b) => {
-      b.addEventListener("click", async () => {
-        const el = document.querySelector(b.dataset.copy);
-        if (!el) return;
+  function wireCopy() {
+    document.querySelectorAll("[data-copy]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const source = document.querySelector(button.dataset.copy);
+        if (!source) return;
         try {
-          await navigator.clipboard.writeText(el.textContent.trim());
-          const old = b.textContent;
-          b.textContent = root.dataset.lang === "zh" ? "已复制" : "Copied";
-          setTimeout(() => { b.textContent = old; }, 1200);
+          await navigator.clipboard.writeText(source.textContent.trim());
+          const before = button.textContent;
+          button.textContent = root.dataset.lang === "zh" ? "已复制" : "Copied";
+          setTimeout(() => (button.textContent = before), 1300);
         } catch (_) {}
       });
     });
+  }
 
-    applyLang(initLang, false);
-    applyTheme(initMode, false);
-
-    const search = document.getElementById("catalogue-search");
-    if (search) {
-      search.addEventListener("input", () => {
-        const q = search.value.trim().toLowerCase();
-        document.querySelectorAll(".atelier-card[data-pkg]").forEach((sec) => {
-          let vis = 0;
-          sec.querySelectorAll(".decl-row").forEach((r) => {
-            const ok = !q || r.textContent.toLowerCase().includes(q);
-            r.style.display = ok ? "" : "none";
-            if (ok) vis += 1;
-          });
-          sec.style.display = vis > 0 ? "" : "none";
+  function wireSearch() {
+    const input = document.getElementById("catalogue-search");
+    if (!input) return;
+    input.addEventListener("input", () => {
+      const needle = input.value.trim().toLowerCase();
+      document.querySelectorAll(".cabinet[data-pkg]").forEach((cabinet) => {
+        let shown = 0;
+        cabinet.querySelectorAll(".decl-row").forEach((row) => {
+          const hit = !needle || row.textContent.toLowerCase().includes(needle);
+          row.style.display = hit ? "" : "none";
+          if (hit) shown += 1;
         });
+        cabinet.style.display = shown ? "" : "none";
       });
-    }
-  });
+    });
+  }
 
-  document.addEventListener("dragstart", (e) => {
-    if (!(e.target && e.target.closest && e.target.closest("[draggable='true']"))) {
-      e.preventDefault();
-    }
-  });
+  function wireSpine() {
+    const links = Array.from(document.querySelectorAll(".spine a[href^='#']"));
+    if (!links.length) return;
+    const targets = links
+      .map((link) => document.getElementById(link.getAttribute("href").slice(1)))
+      .filter(Boolean);
+    if (!targets.length) return;
+    const mark = () => {
+      let at = targets[0];
+      targets.forEach((target) => {
+        if (target.getBoundingClientRect().top <= 140) at = target;
+      });
+      links.forEach((link) =>
+        link.classList.toggle("is-here", link.getAttribute("href") === `#${at.id}`)
+      );
+    };
+    addEventListener("scroll", mark, { passive: true });
+    mark();
+  }
 
-  document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase() === "a") {
-      const t = e.target;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) {
-        return;
+  function boot() {
+    const params = new URLSearchParams(location.search);
+    const mode = params.get("theme") || sessionStorage.getItem(THEME_KEY) || "system";
+    const lang = params.get("lang") || detectLang();
+    root.dataset.themeMode = mode;
+    root.dataset.resolvedTheme = resolve(mode, sessionStorage.getItem(TZ_KEY) || browserZone());
+    root.dataset.lang = lang;
+    root.lang = lang === "zh" ? "zh-CN" : "en";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      wireLamp();
+      wireCopy();
+      wireSearch();
+      wireSpine();
+      mirror();
+      document.querySelectorAll("[data-theme-opt]").forEach((option) => {
+        option.addEventListener("click", () => paintTheme(option.dataset.themeOpt, true));
+      });
+      const button = document.getElementById("lang-toggle");
+      if (button) {
+        button.addEventListener("click", () =>
+          paintLang(root.dataset.lang === "zh" ? "en" : "zh", true)
+        );
       }
-      const sel = window.getSelection && window.getSelection();
-      const anchor = sel && sel.anchorNode
-        ? (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement)
+      if (matchMedia) {
+        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+          if ((root.dataset.themeMode || "system") === "system") paintTheme("system", false);
+        });
+      }
+      paintLang(lang, false);
+      paintTheme(mode, false);
+      setInterval(() => {
+        if ((root.dataset.themeMode || "system") === "scheduled") paintTheme("scheduled", false);
+      }, 60000);
+    });
+  }
+
+  // The page is an object, not a manuscript: nothing outside a code block or a
+  // field can be dragged away or swept up by a page-wide select-all.
+  document.addEventListener("dragstart", (event) => {
+    if (!(event.target && event.target.closest && event.target.closest("[draggable='true']"))) {
+      event.preventDefault();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && String(event.key).toLowerCase() === "a") {
+      const target = event.target;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      const selection = window.getSelection && window.getSelection();
+      const anchor = selection && selection.anchorNode
+        ? (selection.anchorNode.nodeType === 1 ? selection.anchorNode : selection.anchorNode.parentElement)
         : null;
-      const pre = anchor && anchor.closest ? anchor.closest("pre") : null;
-      if (pre && sel && !sel.isCollapsed) {
-        e.preventDefault();
+      const block = anchor && anchor.closest ? anchor.closest("pre") : null;
+      if (block && selection && !selection.isCollapsed) {
+        event.preventDefault();
         const range = document.createRange();
-        range.selectNodeContents(pre);
-        sel.removeAllRanges();
-        sel.addRange(range);
+        range.selectNodeContents(block);
+        selection.removeAllRanges();
+        selection.addRange(range);
         return;
       }
-      e.preventDefault();
+      event.preventDefault();
     }
   });
+
+  boot();
 })();

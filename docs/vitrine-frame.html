@@ -3,9 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>moonpane vitrine surface</title>
+  <title>moonpane surface</title>
   <style>
-    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; -webkit-user-select: none; user-select: none; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
     img, svg, canvas, a { -webkit-user-drag: none; }
     input, textarea { -webkit-user-select: text; user-select: text; }
     #moonegui { display: block; width: 100vw; height: 100vh; outline: none; }
@@ -13,33 +21,84 @@
 </head>
 <body>
   <script type="module">
-    const q = new URLSearchParams(location.search);
-    const asHtml = q.get("backend") === "html";
-    const dark = q.get("dark") === "1";
-    const el = document.createElement(asHtml ? "div" : "canvas");
-    el.id = "moonegui";
-    el.tabIndex = 0;
-    document.body.appendChild(el);
-    document.addEventListener("dragstart", (e) => e.preventDefault());
-    document.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase() === "a") {
-        const t = e.target;
-        if (!(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable))) {
-          e.preventDefault();
+    const query = new URLSearchParams(location.search);
+    const back = query.get("backend") === "html" ? "html" : "canvas";
+    const dark = query.get("dark") === "1";
+
+    const surface = document.createElement(back === "html" ? "div" : "canvas");
+    surface.id = "moonegui";
+    surface.tabIndex = 0;
+    document.body.appendChild(surface);
+
+    document.addEventListener("dragstart", (event) => event.preventDefault());
+    document.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && String(event.key).toLowerCase() === "a") {
+        const target = event.target;
+        if (!(target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable))) {
+          event.preventDefault();
         }
       }
     });
-    const mod = await import("./engine/moonpane.js");
-    if (typeof mod.set_demo_dark === "function") mod.set_demo_dark(dark);
-    window.addEventListener("message", (ev) => {
-      if (ev.data && ev.data.type === "moonpane-theme" && typeof mod.set_demo_dark === "function") {
-        mod.set_demo_dark(Boolean(ev.data.dark));
+
+    const engine = await import("./engine/moonpane.js");
+    const tell = (message) => parent.postMessage(message, "*");
+    const theme = (isDark) => {
+      if (typeof engine.set_demo_dark === "function") engine.set_demo_dark(Boolean(isDark));
+    };
+
+    theme(dark);
+    if (back === "html") engine.start_html();
+    else engine.start();
+
+    tell({ type: "moonpane-ready", back });
+    tell({ type: "moonpane-dpr", dpr: window.devicePixelRatio || 1 });
+
+    // The pair of vitrines is one interface seen twice: each side reports its
+    // state when it changes, and takes the other side's state when it arrives.
+    let last = null;
+    const state = () => {
+      try {
+        return typeof engine.demo_state === "function" ? engine.demo_state() : null;
+      } catch (_) {
+        return null;
+      }
+    };
+    window.moonpaneSurface = {
+      back,
+      state: () => state(),
+      apply: (line) => {
+        if (typeof engine.demo_apply === "function") engine.demo_apply(line);
+      },
+    };
+
+    if (state() !== null) {
+      setInterval(() => {
+        const now = state();
+        if (now !== null && now !== last) {
+          last = now;
+          tell({ type: "moonpane-state", back, state: now });
+        }
+      }, 150);
+    }
+
+    addEventListener("message", (event) => {
+      const data = event.data;
+      if (!data || typeof data !== "object") return;
+      if (data.type === "moonpane-theme") {
+        theme(data.dark);
+      } else if (data.type === "moonpane-apply" && typeof engine.demo_apply === "function") {
+        if (state() !== data.state) {
+          engine.demo_apply(data.state);
+          last = state();
+        }
       }
     });
-    if (asHtml) {
-      mod.start_html();
-    } else {
-      mod.start();
+
+    if (back === "html") {
+      setInterval(() => {
+        const nodes = surface.querySelectorAll("*").length;
+        tell({ type: "moonpane-count", back, count: nodes });
+      }, 500);
     }
   </script>
 </body>
