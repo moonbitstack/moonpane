@@ -75,7 +75,61 @@ fn render_sem_node(node : @spec.SemanticNode, sb : StringBuilder) -> Unit {
       sb.write_string(
         "<span id=\"\{id_attr}\"\{style_attr}>\{label_esc}</span>",
       )
-    @spec.Custom("separator") => sb.write_string("<hr id=\"\{id_attr}\" />")
+    @spec.Separator | @spec.Custom("separator") =>
+      sb.write_string("<hr id=\"\{id_attr}\" />")
+    @spec.Switch | @spec.Radio => {
+      let checked_attr = if node.checked { " checked" } else { "" }
+      let kind = match node.role {
+        @spec.Radio => "radio"
+        _ => "checkbox"
+      }
+      sb.write_string(
+        "<label id=\"\{id_attr}\"\{style_attr}><input type=\"\{kind}\"\{checked_attr}\{disabled_attr} />\{label_esc}</label>",
+      )
+    }
+    @spec.Link =>
+      sb.write_string(
+        "<a id=\"\{id_attr}\" href=\"\{val_esc}\"\{style_attr}>\{label_esc}</a>",
+      )
+    @spec.Progress =>
+      sb.write_string(
+        "<progress id=\"\{id_attr}\" value=\"\{val_esc}\" max=\"1\"\{style_attr}>\{label_esc}</progress>",
+      )
+    @spec.TextArea =>
+      sb.write_string(
+        "<textarea id=\"\{id_attr}\" placeholder=\"\{label_esc}\"\{style_attr}\{disabled_attr}>\{val_esc}</textarea>",
+      )
+    @spec.Select => {
+      sb.write_string("<select id=\"\{id_attr}\"\{style_attr}\{disabled_attr}>")
+      if !val_esc.is_empty() {
+        sb.write_string("<option selected>\{val_esc}</option>")
+      }
+      sb.write_string("</select>")
+    }
+    @spec.Badge =>
+      sb.write_string(
+        "<span id=\"\{id_attr}\" class=\"badge\"\{style_attr}>\{label_esc}</span>",
+      )
+    @spec.Panel => {
+      sb.write_string("<section id=\"\{id_attr}\"\{style_attr}>")
+      if !label_esc.is_empty() {
+        sb.write_string("<h3>\{label_esc}</h3>")
+      }
+      for child in node.children {
+        render_sem_node(child, sb)
+      }
+      sb.write_string("</section>")
+    }
+    @spec.Modal => {
+      sb.write_string("<dialog id=\"\{id_attr}\" open\{style_attr}>")
+      if !label_esc.is_empty() {
+        sb.write_string("<h3>\{label_esc}</h3>")
+      }
+      for child in node.children {
+        render_sem_node(child, sb)
+      }
+      sb.write_string("</dialog>")
+    }
     _ => {
       sb.write_string("<div id=\"\{id_attr}\"\{style_attr}>")
       if !label_esc.is_empty() {
