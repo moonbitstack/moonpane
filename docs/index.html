@@ -15,19 +15,12 @@
   <header class="cap">
     <div class="cap-in">
       <a class="mark" href="./" aria-label="moonpane home">
-        <svg viewBox="18 11 28 42" aria-hidden="true">
-          <defs>
-            <linearGradient id="mark-light" x1=".1" y1="0" x2=".9" y2="1">
-              <stop offset="0" stop-color="#fffdf7"/>
-              <stop offset=".42" stop-color="#fcebcd"/>
-              <stop offset=".8" stop-color="#efc993"/>
-              <stop offset="1" stop-color="#dda65f"/>
-            </linearGradient>
-          </defs>
-          <path fill="currentColor" fill-rule="evenodd"
-                d="M19 12 L45 12 L45 52 L19 52 Z M21 13.2 L21 49.7 L43.7 49.7 L43.7 13.2 Z"/>
-          <rect x="21" y="13.2" width="22.7" height="18" fill="url(#mark-light)"/>
-          <rect x="21" y="31.2" width="22.7" height="1.6" fill="currentColor"/>
+        <svg viewBox="14 15 38 30" aria-hidden="true">
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M42.4 17.2 L21.8 17.2 C19.6 17.2 18 18.8 18 21 L18 33.6" stroke="#cf8f42" stroke-width="3.4" opacity=".7"/>
+            <path d="M42.4 17.2 L21.8 17.2 C19.6 17.2 18 18.8 18 21 L18 33.6" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="21.6" y="23.4" width="26.6" height="17.8" rx="3.2" stroke="currentColor" stroke-width="1.9"/>
+          </g>
         </svg>
       </a>
       <span class="wordmark">moonpane</span>
@@ -61,90 +54,44 @@
 
   <main class="sheet" id="main">
     <section class="hero">
-      <div class="hero-text">
-        <p class="kicker" data-en="Blanc de Chine · browser host" data-zh="德化白瓷 · 浏览器宿主">Blanc de Chine · browser host</p>
-        <h1 class="incised"><span data-en="One frame," data-zh="一帧既定，">One frame,</span><br /><em data-en="two surfaces." data-zh="两面成器。">two surfaces.</em></h1>
-        <p class="lede" data-en="moonpane takes a frame laid out by moonegui and sets it in the browser twice: painted onto a 2D canvas, or cut into the document as elements. One contract, one measurement, one pointer event behind both — moving a program between them is a line of code." data-zh="moonpane 承接 moonegui 排好的界面帧，在浏览器中两度成器：或以二维画布逐笔绘制，或化作文档里的元素。同一契约、同一份度量、同一枚指针事件——两面之间只隔一行代码。">moonpane takes a frame laid out by moonegui and sets it in the browser twice: painted onto a 2D canvas, or cut into the document as elements. One contract, one measurement, one pointer event behind both — moving a program between them is a line of code.</p>
+      <p class="kicker" data-en="Blanc de Chine · browser host" data-zh="德化白瓷 · 浏览器宿主">Blanc de Chine · browser host</p>
 
-        <div class="install">
-          <code id="install-cmd">moon add moonbitstack/moonpane</code>
-          <button class="copy" type="button" data-copy="#install-cmd" data-en="Copy" data-zh="复制">Copy</button>
-        </div>
+      <p class="hero-meta" data-en="MoonBit · js target" data-zh="MoonBit · js 目标">MoonBit · js target</p>
 
-        <ul class="facts">
-          <li><b id="m-ver">v0.2.0</b><span data-en="Release" data-zh="当前版本">Release</span></li>
-          <li><b id="m-pkgs">4</b><span data-en="Packages" data-zh="子包">Packages</span></li>
-          <li><b>8</b><span data-en="Kinds of input line" data-zh="输入行种类">Kinds of input line</span></li>
-        </ul>
+      <h1 class="incised"><span data-en="One frame," data-zh="一帧既定，">One frame,</span><br /><em data-en="two surfaces." data-zh="两面成器。">two surfaces.</em></h1>
+
+      <figure class="device">
+        <svg viewBox="13 14 40 32" role="img" aria-label="Two panes of porcelain glass, one standing in front of the other, with a line of light between them">
+          <defs>
+            <clipPath id="device-front"><rect x="22" y="24" width="27" height="18" rx="3.2"/></clipPath>
+          </defs>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M41.4 18.4 L21.8 18.4 C19.6 18.4 18.1 19.9 18.1 22 L18.1 38" stroke="#d39446" stroke-width="2.6" opacity=".33"/>
+            <path d="M41.4 18.4 L21.8 18.4 C19.6 18.4 18.1 19.9 18.1 22 L18.1 38" stroke="currentColor" stroke-width=".95"/>
+            <g clip-path="url(#device-front)" stroke="currentColor" stroke-width=".95" opacity=".32">
+              <path d="M21 37 L35 23"/>
+              <path d="M29 45 L45 29"/>
+              <path d="M41 45 L50 36"/>
+              <path d="M31 45 L52 24"/>
+            </g>
+            <rect x="22" y="24" width="27" height="18" rx="3.2" stroke="currentColor" stroke-width="1.15"/>
+          </g>
+        </svg>
+        <figcaption data-en="two panes, one behind the other" data-zh="两片相叠，一线透光">two panes, one behind the other</figcaption>
+      </figure>
+
+      <p class="lede" data-en="moonpane takes a frame laid out by moonegui and sets it in the browser twice: painted onto a 2D canvas, or cut into the document as elements. One contract, one measurement, one pointer event behind both — moving a program between them is a line of code." data-zh="moonpane 承接 moonegui 排好的界面帧，在浏览器中两度成器：或以二维画布逐笔绘制，或化作文档里的元素。同一契约、同一份度量、同一枚指针事件——两面之间只隔一行代码。">moonpane takes a frame laid out by moonegui and sets it in the browser twice: painted onto a 2D canvas, or cut into the document as elements. One contract, one measurement, one pointer event behind both — moving a program between them is a line of code.</p>
+
+      <div class="install">
+        <code id="install-cmd">moon add moonbitstack/moonpane</code>
+        <button class="copy" type="button" data-copy="#install-cmd" data-en="Copy" data-zh="复制">Copy</button>
       </div>
 
-      <figure class="vessel">
-        <svg viewBox="0 0 520 600" role="img" aria-label="The mouth of a thin-walled porcelain bowl, seen from above, its rim catching light">
-          <defs>
-            <linearGradient id="b-lip" x1=".06" y1="0" x2=".94" y2="1">
-              <stop offset="0" stop-color="#fffefc"/><stop offset=".26" stop-color="#fef9ef"/>
-              <stop offset=".55" stop-color="#f8ebd6"/><stop offset=".8" stop-color="#e8d2ae"/><stop offset="1" stop-color="#cfb186"/>
-            </linearGradient>
-            <linearGradient id="b-shade" x1=".36" y1="0" x2=".64" y2="1">
-              <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".34" stop-color="#ffffff" stop-opacity="0"/>
-              <stop offset=".7" stop-color="#7b582f" stop-opacity=".1"/><stop offset="1" stop-color="#7b582f" stop-opacity=".3"/>
-            </linearGradient>
-            <linearGradient id="b-amber" x1=".05" y1="1" x2=".95" y2=".15">
-              <stop offset="0" stop-color="#c2863f" stop-opacity=".75"/><stop offset=".42" stop-color="#e0b473" stop-opacity=".45"/>
-              <stop offset=".7" stop-color="#f6dcb2" stop-opacity=".12"/><stop offset="1" stop-color="#fdf1d8" stop-opacity="0"/>
-            </linearGradient>
-            <radialGradient id="b-cave" cx=".42" cy=".16" r="1.02">
-              <stop offset="0" stop-color="#8a6c47" stop-opacity=".62"/>
-              <stop offset=".3" stop-color="#ab8c63" stop-opacity=".5"/>
-              <stop offset=".58" stop-color="#cbae85" stop-opacity=".36"/>
-              <stop offset=".82" stop-color="#e7d3b1" stop-opacity=".22"/>
-              <stop offset="1" stop-color="#f8eed9" stop-opacity=".1"/>
-            </radialGradient>
-            <linearGradient id="b-near" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#f6e3c2" stop-opacity="0"/>
-              <stop offset=".42" stop-color="#f4dfbb" stop-opacity=".38"/>
-              <stop offset=".78" stop-color="#fbeccd" stop-opacity=".72"/>
-              <stop offset="1" stop-color="#fff8e8" stop-opacity=".95"/>
-            </linearGradient>
-            <linearGradient id="b-innerrim" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#6d5029" stop-opacity=".3"/>
-              <stop offset=".4" stop-color="#8a6738" stop-opacity=".12"/>
-              <stop offset="1" stop-color="#c9a56f" stop-opacity="0"/>
-            </linearGradient>
-            <mask id="b-rimcut">
-              <ellipse cx="250" cy="266" rx="236" ry="172" fill="#fff" transform="rotate(-15 250 266)"/>
-              <ellipse cx="250" cy="268" rx="207" ry="145" fill="#000" transform="rotate(-15 250 266)"/>
-            </mask>
-            <mask id="b-caveclip">
-              <ellipse cx="250" cy="268" rx="207" ry="145" fill="#fff" transform="rotate(-15 250 266)"/>
-            </mask>
-            <filter id="b-cast" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
-            <filter id="b-soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
-          </defs>
-
-          <ellipse cx="286" cy="480" rx="176" ry="30" fill="#6f4f2c" opacity=".14" filter="url(#b-cast)"/>
-
-          <g mask="url(#b-caveclip)">
-            <rect width="520" height="600" fill="url(#b-cave)"/>
-            <ellipse cx="250" cy="352" rx="207" ry="108" fill="url(#b-near)" transform="rotate(-15 250 352)"/>
-            <ellipse cx="250" cy="284" rx="192" ry="132" fill="none" stroke="#b08d5f" stroke-width="2" opacity=".14" filter="url(#b-soft)" transform="rotate(-15 250 284)"/>
-            <ellipse cx="250" cy="306" rx="184" ry="122" fill="none" stroke="#f7e3bf" stroke-width="1.4" opacity=".28" transform="rotate(-15 250 306)"/>
-            <g mask="url(#b-rimcut)" fill="url(#b-innerrim)"><rect width="520" height="600"/></g>
-          </g>
-
-          <g mask="url(#b-rimcut)">
-            <rect width="520" height="600" fill="url(#b-lip)"/>
-            <rect width="520" height="600" fill="url(#b-shade)" opacity=".8"/>
-            <rect width="520" height="600" fill="url(#b-amber)" opacity=".4"/>
-          </g>
-
-          <ellipse cx="250" cy="266" rx="235" ry="171" fill="none" stroke="#fffdf8" stroke-width="1.5" opacity=".85" transform="rotate(-15 250 266)"/>
-          <ellipse cx="250" cy="268" rx="208" ry="146" fill="none" stroke="#6f5028" stroke-width="1" opacity=".3" transform="rotate(-15 250 266)"/>
-          <path d="M30 316C74 410 160 462 254 470" fill="none" stroke="#f6d5a0" stroke-width="2.2" opacity=".5" filter="url(#b-soft)"/>
-          <path d="M300 96C368 104 428 148 452 214" fill="none" stroke="#ffffff" stroke-width="5" opacity=".4" stroke-linecap="round" filter="url(#b-soft)"/>
-        </svg>
-        <figcaption data-en="A thin wall, lit from above; the light passes through the lip and pools amber in the throat." data-zh="薄壁，自上受光；光透过口沿，在器腹深处积成琥珀。">A thin wall, lit from above; the light passes through the lip and pools amber in the throat.</figcaption>
-      </figure>
+      <ul class="facts">
+        <li><b id="m-ver">v0.2.0</b><span data-en="Release" data-zh="当前版本">Release</span></li>
+        <li><b id="m-pkgs">4</b><span data-en="Packages" data-zh="子包">Packages</span></li>
+        <li><b>8</b><span data-en="Kinds of input line" data-zh="输入行种类">Kinds of input line</span></li>
+      </ul>
     </section>
 
     <section class="plate" id="windows">

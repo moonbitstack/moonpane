@@ -199,7 +199,7 @@ html:not(.at-top) .cap::after { opacity: 1; }
   gap: 0.85rem;
 }
 
-.mark { display: block; width: 19.6px; height: 29.4px; flex: none; }
+.mark { display: block; width: 26.5px; height: 20.9px; flex: none; }
 .mark svg { display: block; width: 100%; height: 100%; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .mark:hover svg { transform: rotate(-3deg); }
 
@@ -414,51 +414,91 @@ html[data-resolved-theme="dark"] .incised {
 }
 
 /* --------------------------------------------------------------------------
-   Hero: the cut text, and the mouth of a vessel entering from the right
+   Hero: a title page. The title holds the left, the device the right, and the
+   technical strip steps in under both.
    -------------------------------------------------------------------------- */
 
 .hero {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
-  gap: 1rem;
-  align-items: center;
-  padding: 3.6rem 0 3rem;
-  position: relative;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 1.4rem;
+  grid-template-areas:
+    "kick kick kick kick kick kick . . meta meta meta meta"
+    "head head head head head head head head . . . ."
+    "lede lede lede lede lede inst inst inst inst inst inst inst"
+    "fact fact fact fact fact fact fact fact fact fact fact fact";
+  align-items: start;
+  padding: 3.2rem 0 2.8rem;
 }
 
-.hero-text { position: relative; z-index: 2; }
+.kicker { grid-area: kick; margin-bottom: 0; }
 
-.vessel {
-  position: relative;
-  margin: 0 -2vw 0 0;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.hero-meta {
+  grid-area: meta;
+  justify-self: end;
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0;
 }
-.vessel svg { width: 104%; max-width: none; height: auto; display: block; margin-left: 0; }
-.vessel figcaption {
+
+.incised { grid-area: head; align-self: end; margin: 1.1rem 0 0; }
+
+/* The device is the mark itself, drawn large: two panes, the light between
+   them, and the reflections that fall across the front one. */
+.device {
+  position: absolute;
+  top: 4.6rem;
+  right: 1.2rem;
+  width: clamp(170px, 17.5vw, 224px);
+  margin: 0;
+  color: var(--ink);
+  transform: rotate(-4deg);
+  pointer-events: none;
+  z-index: 0;
+}
+.device svg { display: block; width: 100%; height: auto; opacity: 0.34; }
+.device figcaption {
+  margin-top: 0.5rem;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 0.9rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
   color: var(--ink-3);
   text-align: right;
-  padding-right: 2vw;
-  margin-top: 0.4rem;
+  max-width: 15rem;
+  margin-left: auto;
+}
+.hero > *:not(.device) { position: relative; z-index: 1; }
+
+.lede {
+  grid-area: lede;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  line-height: 1.62;
+  color: var(--ink-2);
+  max-width: none;
+  margin: 1.9rem 0 0;
 }
 
 .install {
+  grid-area: inst;
   display: flex;
   align-items: baseline;
   gap: 1rem;
-  max-width: 30rem;
-  padding: 0.7rem 0 0.75rem;
+  max-width: none;
+  margin: 1.9rem 0 0;
+  padding: 0.75rem 0 0.8rem;
   border-top: 1px solid var(--hair);
   border-bottom: 1px solid var(--hair);
 }
 .install code {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -479,20 +519,21 @@ html[data-resolved-theme="dark"] .incised {
 .copy:hover { color: var(--amber); border-bottom-color: var(--amber); }
 
 .facts {
+  grid-area: fact;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.6rem;
+  gap: 2.2rem;
   list-style: none;
-  margin: 2.4rem 0 0;
+  margin: 2.8rem 0 0;
   padding: 0;
-  max-width: 32rem;
+  max-width: none;
 }
 .facts li { padding-top: 0.7rem; border-top: 1px solid var(--hair); }
 .facts b {
   display: block;
   font-family: var(--font-serif);
   font-weight: 500;
-  font-size: 1.5rem;
+  font-size: 1.55rem;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
@@ -961,10 +1002,15 @@ html[data-lang="zh"] .kicker { letter-spacing: 0.2em; }
    -------------------------------------------------------------------------- */
 
 @media (width <= 1000px) {
-  .hero { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; padding-top: 2.6rem; }
-  .vessel { margin: 0.4rem auto 0; max-width: 26rem; width: 100%; order: -1; }
-  .vessel svg { width: 100%; }
-  .vessel figcaption { display: none; }
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "kick" "head" "lede" "inst" "fact";
+    row-gap: 0;
+    padding-top: 2.6rem;
+  }
+  .device { display: none; }
+  .hero-meta { justify-self: start; margin-top: 0.5rem; }
+  .lede { margin-top: 1.4rem; }
   .plate-head { grid-template-columns: 3.2rem minmax(0, 1fr); gap: 1.2rem; }
   .plate-note { grid-column: 2 / -1; margin-top: 0.7rem; }
   .atelier, .catalogue { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; }
@@ -985,8 +1031,8 @@ html[data-lang="zh"] .kicker { letter-spacing: 0.2em; }
   }
   .tools { margin-left: auto; }
   .sheet { padding: 0 1rem 1.4rem; }
-  .incised { font-size: clamp(2.6rem, 10.5vw, 3.6rem); }
-  .lede { font-size: 1.08rem; }
+  .incised { font-size: clamp(2.3rem, 10vw, 3.2rem); }
+  .lede { font-size: 1.02rem; line-height: 1.56; }
   .facts { gap: 1rem; }
   .facts b { font-size: 1.25rem; }
   .windows { grid-template-columns: minmax(0, 1fr); gap: 2.2rem; }
