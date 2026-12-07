@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>moonpane vitrine surface</title>
   <style>
-    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; -webkit-user-select: none; user-select: none; }
+    img, svg, canvas, a { -webkit-user-drag: none; }
+    input, textarea { -webkit-user-select: text; user-select: text; }
     #moonegui { display: block; width: 100vw; height: 100vh; outline: none; }
   </style>
 </head>
@@ -18,6 +20,15 @@
     el.id = "moonegui";
     el.tabIndex = 0;
     document.body.appendChild(el);
+    document.addEventListener("dragstart", (e) => e.preventDefault());
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase() === "a") {
+        const t = e.target;
+        if (!(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable))) {
+          e.preventDefault();
+        }
+      }
+    });
     const mod = await import("./engine/moonpane.js");
     if (typeof mod.set_demo_dark === "function") mod.set_demo_dark(dark);
     window.addEventListener("message", (ev) => {
