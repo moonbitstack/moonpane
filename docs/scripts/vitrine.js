@@ -107,6 +107,12 @@
     if (frame && frame.contentWindow) frame.contentWindow.postMessage(message, "*");
   }
 
+  function withSheetTheme(state) {
+    const dark = root.dataset.resolvedTheme === "dark" ? "1" : "0";
+    if (/(^|&)theme=[01](&|$)/.test(state)) return state.replace(/(^|&)theme=[01](&|$)/, `$1theme=${dark}$2`);
+    return `${state}&theme=${dark}`;
+  }
+
   function other(back) {
     return document.getElementById(back === "html" ? "frame-canvas" : "frame-html");
   }
@@ -128,7 +134,10 @@
       if (!data || typeof data !== "object") return;
       if (data.type === "moonpane-state") {
         const twin = other(data.back);
-        if (twin) post(twin, { type: "moonpane-apply", state: data.state });
+        // The theme is not part of what the two surfaces mirror: it is the
+        // light of the sheet, and a state copied across can still carry the
+        // sender's older light, which would drag the twin back.
+        if (twin) post(twin, { type: "moonpane-apply", state: withSheetTheme(data.state) });
       } else if (data.type === "moonpane-count") {
         countNodes();
       } else if (data.type === "moonpane-dpr") {

@@ -50,8 +50,6 @@
     if (back === "html") engine.start_html();
     else engine.start();
 
-    tell({ type: "moonpane-ready", back });
-    tell({ type: "moonpane-dpr", dpr: window.devicePixelRatio || 1 });
 
     // The pair of vitrines is one interface seen twice: each side reports its
     // state when it changes, and takes the other side's state when it arrives.
@@ -71,26 +69,27 @@
       },
     };
 
-    // The theme is part of the state, so a click on the frame's own Dark or
-    // Light control can be told apart from the host pushing its light in: the
-    // host's message sets known first, the frame's own click does not.
+    // The theme is one field of the state line. Whenever it moves, the frame
+    // says so and lets the host decide: repeating a pick the sheet already has
+    // costs one message and nothing else, while a remembered "known" value can
+    // go stale — a frame that missed one broadcast would then stay silent for
+    // ever and the sheet could not be switched back.
     const themeOf = (line) => {
       const hit = /(?:^|&)theme=([01])(?:&|$)/.exec(line || "");
       return hit ? hit[1] === "1" : null;
     };
-    let known = dark;
+    let sent = dark;
 
     if (state() !== null) {
       setInterval(() => {
         const now = state();
-        if (now !== null && now !== last) {
-          last = now;
-          tell({ type: "moonpane-state", back, state: now });
-          const picked = themeOf(now);
-          if (picked !== null && picked !== known) {
-            known = picked;
-            tell({ type: "moonpane-theme-pick", back, dark: picked });
-          }
+        if (now === null || now === last) return;
+        last = now;
+        tell({ type: "moonpane-state", back, state: now });
+        const picked = themeOf(now);
+        if (picked !== null && picked !== sent) {
+          sent = picked;
+          tell({ type: "moonpane-theme-pick", back, dark: picked });
         }
       }, 150);
     }
@@ -100,7 +99,6 @@
       if (!data || typeof data !== "object") return;
       if (data.type === "moonpane-theme") {
         theme(data.dark);
-        known = Boolean(data.dark);
       } else if (data.type === "moonpane-apply" && typeof engine.demo_apply === "function") {
         if (state() !== data.state) {
           engine.demo_apply(data.state);
@@ -108,6 +106,9 @@
         }
       }
     });
+
+    tell({ type: "moonpane-ready", back });
+    tell({ type: "moonpane-dpr", dpr: window.devicePixelRatio || 1 });
 
     if (back === "html") {
       setInterval(() => {

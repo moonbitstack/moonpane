@@ -50,12 +50,15 @@ fn ui(root : @ctx.Ui) -> Unit {
     })
     |> ignore
     page.horizontal(fn(row) {
-      let (dark, _) = @widget.radio(row, "Dark", demo.theme)
-      let (light, _) = @widget.radio(row, "Light", !demo.theme)
-      if dark && !demo.theme {
+      // The radio returns the value it now stands for (chosen or clicked), so a
+      // press is read from the hit response: otherwise a frame drawn one step
+      // behind the state can veto the click and the pair sticks in one light.
+      let (_, dark) = @widget.radio(row, "Dark", demo.theme)
+      let (_, light) = @widget.radio(row, "Light", !demo.theme)
+      if dark.clicked {
         demo.theme = true
       }
-      if light && demo.theme {
+      if light.clicked {
         demo.theme = false
       }
     })
