@@ -1,12 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="moonpane">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="moonpane">
+  <title>moonpane</title>
   <defs>
-    <linearGradient id="porcelain" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#fffef9"/>
-      <stop offset="55%" stop-color="#f6efe2"/>
-      <stop offset="100%" stop-color="#e8dcc8"/>
+    <linearGradient id="pane-fold-a" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#fffdf9"/>
+      <stop offset="48%" stop-color="#efe3cf"/>
+      <stop offset="100%" stop-color="#b59670"/>
     </linearGradient>
+    <linearGradient id="pane-fold-b" x1="0.85" y1="0.05" x2="0.15" y2="0.95">
+      <stop offset="0%" stop-color="#f7eedf"/>
+      <stop offset="55%" stop-color="#d5bc99"/>
+      <stop offset="100%" stop-color="#8c6d49"/>
+    </linearGradient>
+    <radialGradient id="pane-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#e5aa5d"/>
+      <stop offset="100%" stop-color="#b87b33"/>
+    </radialGradient>
   </defs>
-  <rect x="8" y="8" width="104" height="104" rx="24" fill="url(#porcelain)" stroke="#e2d6c3" stroke-width="1.5"/>
-  <path d="M28 88 Q44 34 60 32 Q76 34 92 88 Q74 96 60 90 Q46 96 28 88 Z" fill="#fffdf8" stroke="#dfd3be" stroke-width="1.2"/>
-  <path d="M44 88 Q54 44 60 34 Q66 44 76 88" fill="none" stroke="#e4d7c3" stroke-width="1.4"/>
+  <!-- Left flowing Blanc de Chine silk-drapery fold (HTML DOM surface) -->
+  <path d="M58 10 C28 18 14 48 22 79 C28 101 46 115 66 118 C52 105 45 86 48 64 C51 42 63 25 76 14 C70 11 64 10 58 10 Z" fill="url(#pane-fold-a)" stroke="#9c7e5a" stroke-width="1.4"/>
+  <!-- Right counter-flowing translucent porcelain ribbon (Canvas2D surface) -->
+  <path d="M70 118 C100 110 114 80 106 49 C100 27 82 13 62 10 C76 23 83 42 80 64 C77 86 65 103 52 114 C58 117 64 118 70 118 Z" fill="url(#pane-fold-b)" stroke="#8b6d4a" stroke-width="1.4"/>
+  <!-- Inner warm amber subsurface kiln pearl -->
+  <circle cx="64" cy="64" r="7.5" fill="url(#pane-glow)"/>
 </svg>

@@ -2,9 +2,13 @@
 package "moonbitstack/moonpane/examples/browser"
 
 // Values
+pub fn set_demo_dark(Bool) -> Unit
+
 pub fn start() -> Unit
 
 pub fn start_html() -> Unit
+
+pub fn start_twin(String, String) -> Unit
 
 pub fn start_view() -> Unit
 

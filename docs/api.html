@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catalogue API — moonpane</title>
+  <meta name="description" content="Complete API catalogue for moonpane generated from pkg.generated.mbti and source doc comments." />
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles/porcelain.css" />
+  <script src="./scripts/vitrine.js"></script>
+</head>
+<body>
+  <header class="vitrine-bar">
+    <div class="vitrine-bar-inner">
+      <a class="gallery-brand" href="./" aria-label="moonpane home">
+        <img src="./assets/logo.svg" alt="" width="30" height="30" />
+        <span class="gallery-brand-name">moonpane</span>
+        <span class="gallery-sub" data-en="Blanc de Chine Browser Host" data-zh="德化白瓷 · 双路浏览器宿主">Blanc de Chine Browser Host</span>
+      </a>
+      <nav class="gallery-nav" aria-label="Primary">
+        <a href="./" data-en="Exhibition" data-zh="双瓷展厅">Exhibition</a>
+        <a href="./guide.html" data-en="Atelier Guide" data-zh="造器指南">Atelier Guide</a>
+        <a href="./api.html" aria-current="page" data-en="Catalogue API" data-zh="器物图谱">Catalogue API</a>
+      </nav>
+      <div class="gallery-actions">
+        <button class="glaze-btn" id="glaze-trigger" type="button" aria-label="Glaze illumination">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 2.6a5.4 5.4 0 0 1 0 10.8z" fill="currentColor"/></svg>
+          <span id="glaze-mode-label">Auto</span>
+        </button>
+        <div class="glaze-popover" id="glaze-popover" role="dialog" aria-label="Glaze and timezone">
+          <div class="pop-label" data-en="Glaze Illumination" data-zh="釉光四态">Glaze Illumination</div>
+          <div class="pop-grid">
+            <button class="pop-opt" type="button" data-theme-opt="system" data-en="Auto" data-zh="随系统">Auto</button>
+            <button class="pop-opt" type="button" data-theme-opt="light" data-en="Blanc Ivory" data-zh="象牙白瓷">Blanc Ivory</button>
+            <button class="pop-opt" type="button" data-theme-opt="dark" data-en="Vitrine Night" data-zh="暗室展柜">Vitrine Night</button>
+            <button class="pop-opt" type="button" data-theme-opt="scheduled" data-en="Scheduled" data-zh="按时轮转">Scheduled</button>
+          </div>
+          <div class="pop-label" data-en="Timezone" data-zh="时区">Timezone</div>
+          <select class="tz-picker" id="tz-picker" aria-label="Timezone"></select>
+        </div>
+        <button class="glaze-btn" id="lang-toggle" type="button">中文</button>
+        <a class="glaze-btn" href="https://github.com/moonbitstack/moonpane" aria-label="GitHub repository" title="GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-1.17-.89-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="gallery-wrap">
+    <section class="subpage-head">
+      <span class="catalogue-tag" data-en="Catalogue API · v0.2.0" data-zh="器物图谱 · v0.2.0">Catalogue API · v0.2.0</span>
+      <h1 class="hero-headline"><span data-en="Complete Surface" data-zh="全量公开">Complete Surface</span> <em data-en="Catalogue." data-zh="接口图谱。">Catalogue.</em></h1>
+      <p class="hero-prose" data-en="4 packages · 68 public declarations generated directly from pkg.generated.mbti." data-zh="共收录 4 个子包 · 68 项公开接口声明，由源码与接口文件自动生成。">4 packages · 68 public declarations generated directly from pkg.generated.mbti.</p>
+    </section>
+
+    <div class="atelier-grid">
+      <aside class="atelier-nav">
+        <h4 data-en="Packages" data-zh="子包目录">Packages</h4>
+        <a href="#pkg-canvas">moonpane/canvas <small>(23)</small></a>
+        <a href="#pkg-html">moonpane/html <small>(23)</small></a>
+        <a href="#pkg-surf">moonpane/surf <small>(11)</small></a>
+        <a href="#pkg-web">moonpane/web <small>(11)</small></a>
+      </aside>
+      <div>
+        <input class="catalogue-search" id="catalogue-search" type="search" placeholder="Filter methods and types..." data-placeholder-en="Filter methods and types..." data-placeholder-zh="搜索类型与方法签名…" aria-label="Filter declarations" />
+                <section class="atelier-card" data-pkg="moonbitstack/moonpane/canvas" id="pkg-canvas">
+          <div class="vitrine-head"><h2 style="margin:0;font-size:1.15rem">moonbitstack/moonpane/canvas</h2><span class="vitrine-pill">23 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn now() -&gt; Double</pre>
+            <p class="decl-doc">The time the page has been open, in seconds.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct Canvas {
+  id : String
+}</pre>
+            <p class="decl-doc">A backend that draws on a canvas in a browser. Every drawing command maps onto something a 2D context already does, which is the whole reason the shape list has five kinds and no meshes: there is no triangulation, no glyph atlas and no shader, and a frame is a few dozen calls into the browser's own renderer.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::clear(Self, @paint.Color) -&gt; Unit</pre>
+            <p class="decl-doc">Paint the whole canvas one colour, which is what a frame starts with.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::fill_circle(Self, @emath.Vec2, Double, @paint.Color) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::fill_path(Self, Array[@emath.Vec2], @paint.Color) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::fill_rect(Self, @emath.Rect, @paint.Corner, @paint.Color) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::fill_text(Self, @emath.Vec2, String, @paint.FontId, @paint.Color) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::id(Self) -&gt; String</pre>
+            <p class="decl-doc">Which element this backend draws on.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::line_height(Self, @paint.FontId) -&gt; Double</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::listen(Self) -&gt; Unit</pre>
+            <p class="decl-doc">Start listening for input on the canvas.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::measure(Self, String, @paint.FontId) -&gt; @emath.Vec2</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::measure_prefix(Self, String, @paint.FontId, Double) -&gt; Int32</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::new(id? : String) -&gt; Self</pre>
+            <p class="decl-doc">Take over the canvas with this element id.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::pixels(Self) -&gt; Double</pre>
+            <p class="decl-doc">How many device pixels there are to a logical one.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::pop_clip(Self) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::push_clip(Self, @emath.Rect) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::raw(Self, Double, Double) -&gt; @input.Raw</pre>
+            <p class="decl-doc">Everything that happened since the last frame.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::size(Self) -&gt; @emath.Rect</pre>
+            <p class="decl-doc">How large the canvas is, in the units a frame is laid out in.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::stroke_circle(Self, @emath.Vec2, Double, @paint.Stroke) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::stroke_path(Self, Array[@emath.Vec2], Bool, @paint.Stroke) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::stroke_rect(Self, @emath.Rect, @paint.Corner, @paint.Stroke) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::unlisten(Self) -&gt; Unit</pre>
+            <p class="decl-doc">Stop listening.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub impl @back.Backend for Canvas</pre>
+          </div>
+        </section>
+        <section class="atelier-card" data-pkg="moonbitstack/moonpane/html" id="pkg-html">
+          <div class="vitrine-head"><h2 style="margin:0;font-size:1.15rem">moonbitstack/moonpane/html</h2><span class="vitrine-pill">23 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct Html {
+  id : String
+}</pre>
+            <p class="decl-doc">A backend that draws a frame as elements in the document. The same shapes that go onto a canvas can go into the page instead: a rectangle is a `div`, a circle is a `div` with a round border, a path is an `svg`, and a row of text is a `div` the browser renders with its own text engine. What that buys is everything the document already has — selectable text, hardware scrolling, zoom, and elements a screen reader can be taught to read — at the cost of one element per shape. Both browser backends measure through the same code, so a page laid out for one is laid out identically for the other.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::begin(Self, @paint.Color) -&gt; Unit</pre>
+            <p class="decl-doc">Start a frame: every element from the frame before is offered for reuse. A frame is drawn in order, so the nth shape this frame can take over the element the nth shape used last frame whenever the two are the same kind. That keeps the document from being rebuilt sixty times a second, and it is why this backend needs a `begin` where the canvas one needs a `clear`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::count(Self) -&gt; Int32</pre>
+            <p class="decl-doc">How many elements the last frame left in the document.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::end(Self) -&gt; Unit</pre>
+            <p class="decl-doc">Finish a frame: whatever was not reused is taken out of the document.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::fill_circle(Self, @emath.Vec2, Double, @paint.Color) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::fill_path(Self, Array[@emath.Vec2], @paint.Color) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::fill_rect(Self, @emath.Rect, @paint.Corner, @paint.Color) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::fill_text(Self, @emath.Vec2, String, @paint.FontId, @paint.Color) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::id(Self) -&gt; String</pre>
+            <p class="decl-doc">Which element this backend draws into.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::line_height(Self, @paint.FontId) -&gt; Double</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::listen(Self) -&gt; Unit</pre>
+            <p class="decl-doc">Start listening for input.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::measure(Self, String, @paint.FontId) -&gt; @emath.Vec2</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::measure_prefix(Self, String, @paint.FontId, Double) -&gt; Int32</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::new(id? : String) -&gt; Self</pre>
+            <p class="decl-doc">Take over the element with this id and draw into it.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::pop_clip(Self) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::push_clip(Self, @emath.Rect) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::raw(Self, Double, Double) -&gt; @input.Raw</pre>
+            <p class="decl-doc">Everything that happened since the last frame.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::size(Self) -&gt; @emath.Rect</pre>
+            <p class="decl-doc">How large the surface is, in the units a frame is laid out in.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::stroke_circle(Self, @emath.Vec2, Double, @paint.Stroke) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::stroke_path(Self, Array[@emath.Vec2], Bool, @paint.Stroke) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::stroke_rect(Self, @emath.Rect, @paint.Corner, @paint.Stroke) -&gt; Unit</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::unlisten(Self) -&gt; Unit</pre>
+            <p class="decl-doc">Stop listening.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub impl @back.Backend for Html</pre>
+          </div>
+        </section>
+        <section class="atelier-card" data-pkg="moonbitstack/moonpane/surf" id="pkg-surf">
+          <div class="vitrine-head"><h2 style="margin:0;font-size:1.15rem">moonbitstack/moonpane/surf</h2><span class="vitrine-pill">11 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn parse_surf_events(String) -&gt; Array[@spec.Event]</pre>
+            <p class="decl-doc">Parse browser wire event lines into unified `@spec.Event`s.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn render_frame_html(@spec.Frame) -&gt; String</pre>
+            <p class="decl-doc">Render a `@spec.Frame` into semantic HTML5 markup.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(all) enum CanvasOp {
+  FillRect(x~ : Double, y~ : Double, w~ : Double, h~ : Double, color~ : String)
+  StrokeRect(x~ : Double, y~ : Double, w~ : Double, h~ : Double, width~ : Double, color~ : String)
+  FillCircle(cx~ : Double, cy~ : Double, r~ : Double, color~ : String)
+  DrawText(x~ : Double, y~ : Double, text~ : String, size~ : Double, color~ : String)
+}</pre>
+            <p class="decl-doc">Normalized Canvas2D draw operation lowered from `@spec.Frame`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct SurfCanvasBackend {
+  vp : @spec.Viewport
+  mut ops : Array[CanvasOp]
+}</pre>
+            <p class="decl-doc">Browser Canvas2D backend adapter implementing `@moonsurf.Backend`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn SurfCanvasBackend::last_ops(Self) -&gt; Array[CanvasOp]</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn SurfCanvasBackend::new(@spec.Viewport) -&gt; Self</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub impl @spec.Backend for SurfCanvasBackend</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct SurfHtmlBackend {
+  vp : @spec.Viewport
+  mut html : String
+}</pre>
+            <p class="decl-doc">Browser HTML5 DOM backend adapter implementing `@moonsurf.Backend`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn SurfHtmlBackend::last_html(Self) -&gt; String</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn SurfHtmlBackend::new(@spec.Viewport) -&gt; Self</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub impl @spec.Backend for SurfHtmlBackend</pre>
+          </div>
+        </section>
+        <section class="atelier-card" data-pkg="moonbitstack/moonpane/web" id="pkg-web">
+          <div class="vitrine-head"><h2 style="margin:0;font-size:1.15rem">moonbitstack/moonpane/web</h2><span class="vitrine-pill">11 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn attach(String) -&gt; Unit</pre>
+            <p class="decl-doc">What every browser backend needs before it can draw anything: the surface's size, the text metrics, and the input coming the other way. Two backends draw a frame in a browser — one onto a canvas, one into the document — and neither of them differs in how a string is measured or how a key press arrives. Everything they share is here, so that a page drawn one way and the same page drawn the other lay out identically.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn line_height(@paint.FontId) -&gt; Double</pre>
+            <p class="decl-doc">The distance between the tops of two consecutive lines.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn listen() -&gt; Unit</pre>
+            <p class="decl-doc">Start listening for input on the surface.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn measure(String, @paint.FontId) -&gt; @emath.Vec2</pre>
+            <p class="decl-doc">How much room a string takes in this font.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn mono(@paint.FontId) -&gt; Int32</pre>
+            <p class="decl-doc">Which of the two families a font asks for, as the browser side spells it.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn now() -&gt; Double</pre>
+            <p class="decl-doc">The time the page has been open, in seconds.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn pixels() -&gt; Double</pre>
+            <p class="decl-doc">How many device pixels there are to a logical one.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn prefix(String, @paint.FontId, Double) -&gt; Int32</pre>
+            <p class="decl-doc">The longest prefix of the string that fits in this width.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn raw(Double, Double) -&gt; @input.Raw</pre>
+            <p class="decl-doc">Everything that happened since the last frame.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn size() -&gt; @emath.Rect</pre>
+            <p class="decl-doc">How large the surface is, in the units a frame is laid out in.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn unlisten() -&gt; Unit</pre>
+            <p class="decl-doc">Stop listening.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="gallery-footer">
+      <span>moonpane · v0.2.0 · Apache-2.0</span>
+      <div class="gallery-footer-links">
+        <a href="./" data-en="Exhibition" data-zh="双瓷展厅">Exhibition</a>
+        <a href="./guide.html" data-en="Atelier Guide" data-zh="造器指南">Atelier Guide</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonpane">mooncakes.io</a>
+        <a href="https://github.com/moonbitstack/moonpane">GitHub</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>moonpane vitrine surface</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+    #moonegui { display: block; width: 100vw; height: 100vh; outline: none; }
+  </style>
+</head>
+<body>
+  <script type="module">
+    const q = new URLSearchParams(location.search);
+    const asHtml = q.get("backend") === "html";
+    const dark = q.get("dark") === "1";
+    const el = document.createElement(asHtml ? "div" : "canvas");
+    el.id = "moonegui";
+    el.tabIndex = 0;
+    document.body.appendChild(el);
+    const mod = await import("./engine/moonpane.js");
+    if (typeof mod.set_demo_dark === "function") mod.set_demo_dark(dark);
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "moonpane-theme" && typeof mod.set_demo_dark === "function") {
+        mod.set_demo_dark(Boolean(ev.data.dark));
+      }
+    });
+    if (asHtml) {
+      mod.start_html();
+    } else {
+      mod.start();
+    }
+  </script>
+</body>
+</html>

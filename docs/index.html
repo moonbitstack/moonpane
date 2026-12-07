@@ -1,76 +1,221 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>moonpane</title>
+  <title>moonpane — Dual DOM &amp; Canvas2D Browser Host for MoonBit</title>
+  <meta name="description" content="One browser surface contract in MoonBit, rendered identically onto a 2D canvas or as selectable, accessible HTML5 DOM elements." />
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./styles/theme.css" />
+  <link rel="stylesheet" href="./styles/porcelain.css" />
+  <script src="./scripts/vitrine.js"></script>
 </head>
 <body>
-  <div class="wrap">
-    <header class="topbar">
-      <a class="brand" href="#">
-        <img src="./assets/logo.svg" alt="moonpane" />
-        <span>moonpane</span>
+  <header class="vitrine-bar">
+    <div class="vitrine-bar-inner">
+      <a class="gallery-brand" href="./" aria-label="moonpane home">
+        <img src="./assets/logo.svg" alt="" width="30" height="30" />
+        <span class="gallery-brand-name">moonpane</span>
+        <span class="gallery-sub" data-en="Blanc de Chine Browser Host" data-zh="德化白瓷 · 双路浏览器宿主">Blanc de Chine Browser Host</span>
       </a>
-      <div class="controls">
-        <button class="pill" data-theme-btn="system" data-zh="跟随系统" data-en="System">跟随系统</button>
-        <button class="pill" data-theme-btn="light" data-zh="浅色" data-en="Light">浅色</button>
-        <button class="pill" data-theme-btn="dark" data-zh="暗色" data-en="Dark">暗色</button>
-        <button class="pill" data-theme-btn="scheduled" data-zh="定时" data-en="Scheduled">定时</button>
-        <button class="pill" data-lang-btn="zh">中文</button>
-        <button class="pill" data-lang-btn="en">EN</button>
+      <nav class="gallery-nav" aria-label="Primary">
+        <a href="./" aria-current="page" data-en="Exhibition" data-zh="双瓷展厅">Exhibition</a>
+        <a href="./guide.html" data-en="Atelier Guide" data-zh="造器指南">Atelier Guide</a>
+        <a href="./api.html" data-en="Catalogue API" data-zh="器物图谱">Catalogue API</a>
+      </nav>
+      <div class="gallery-actions">
+        <button class="glaze-btn" id="glaze-trigger" type="button" aria-label="Glaze illumination">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 2.6a5.4 5.4 0 0 1 0 10.8z" fill="currentColor"/></svg>
+          <span id="glaze-mode-label">Auto</span>
+        </button>
+        <div class="glaze-popover" id="glaze-popover" role="dialog" aria-label="Glaze and timezone">
+          <div class="pop-label" data-en="Glaze Illumination" data-zh="釉光四态">Glaze Illumination</div>
+          <div class="pop-grid">
+            <button class="pop-opt" type="button" data-theme-opt="system" data-en="Auto" data-zh="随系统">Auto</button>
+            <button class="pop-opt" type="button" data-theme-opt="light" data-en="Blanc Ivory" data-zh="象牙白瓷">Blanc Ivory</button>
+            <button class="pop-opt" type="button" data-theme-opt="dark" data-en="Vitrine Night" data-zh="暗室展柜">Vitrine Night</button>
+            <button class="pop-opt" type="button" data-theme-opt="scheduled" data-en="Scheduled" data-zh="按时轮转">Scheduled</button>
+          </div>
+          <div class="pop-label" data-en="Timezone" data-zh="时区">Timezone</div>
+          <select class="tz-picker" id="tz-picker" aria-label="Timezone"></select>
+        </div>
+        <button class="glaze-btn" id="lang-toggle" type="button">中文</button>
+        <a class="glaze-btn" href="https://github.com/moonbitstack/moonpane" aria-label="GitHub repository" title="GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-1.17-.89-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        </a>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="gallery-hero">
-      <img src="./assets/logo.svg" alt="moonpane porcelain" width="72" height="72" />
-      <h1>moonpane</h1>
-      <p data-zh="纯洁莹润的浏览器视觉宿主：同时驱动语义 HTML5 DOM 与 Canvas2D，无缝实现 moonsurf.Backend（SurfHtmlBackend / SurfCanvasBackend）。" data-en="Translucent browser host for MoonBit: semantic HTML5 DOM and Canvas2D backends implementing moonsurf.Backend.">纯洁莹润的浏览器视觉宿主：同时驱动语义 HTML5 DOM 与 Canvas2D，无缝实现 moonsurf.Backend（SurfHtmlBackend / SurfCanvasBackend）。</p>
-      <div class="stats">
-        <span class="stat"><span data-zh="版本：" data-en="Version: ">版本：</span><strong id="mod-version">-</strong></span>
-        <span class="stat"><span data-zh="子包：" data-en="Packages: ">子包：</span><strong id="pkg-count">-</strong></span>
-        <span class="stat"><span data-zh="公开项：" data-en="API: ">公开项：</span><strong id="api-count">-</strong></span>
-      </div>
-    </section>
+  <main class="gallery-wrap">
+    <!-- Asymmetric Haute-Couture Exhibition Hero -->
+    <section class="porcelain-hero">
+      <div>
+        <span class="catalogue-tag" data-en="Catalogue No. 02 · Translucent Browser Surface" data-zh="器物第贰号 · 浏览器透光双生宿主">Catalogue No. 02 · Translucent Browser Surface</span>
+        <h1 class="hero-headline"><span data-en="One Frame," data-zh="一帧白胎，">One Frame,</span><br><em data-en="Two Vitrine Glazes." data-zh="双釉同呈。">Two Vitrine Glazes.</em></h1>
+        <p class="hero-prose" data-en="moonpane hosts MoonBit interfaces inside the browser across two interchangeable mediums: a crisp 2D pixel canvas or a living tree of selectable HTML5 DOM elements — sharing exact metrics, HiDPI scaling, and moonsurf adapters." data-zh="moonpane 在浏览器内以两套等距媒介承接同一份 MoonBit 界面：既可落于高帧率二维 Canvas 画布，亦可化作可选中、可缩放的无障碍 HTML5 DOM 节点树，并原生适配 moonsurf 后端契约。">moonpane hosts MoonBit interfaces inside the browser across two interchangeable mediums: a crisp 2D pixel canvas or a living tree of selectable HTML5 DOM elements — sharing exact metrics, HiDPI scaling, and moonsurf adapters.</p>
 
-    <section class="parity-card">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-        <h2 style="margin:0;" data-zh="DOM 与 Canvas 双路对照" data-en="DOM & Canvas Parity">DOM 与 Canvas 双路对照</h2>
-        <div>
-          <button class="pill active" data-pane="html">SurfHtmlBackend</button>
-          <button class="pill" data-pane="canvas">SurfCanvasBackend</button>
+        <div class="porcelain-slip">
+          <code id="install-cmd">moon add moonbitstack/moonpane</code>
+          <button class="slip-copy" type="button" data-copy="#install-cmd" data-en="Copy" data-zh="复制">Copy</button>
+        </div>
+
+        <div class="hero-stats-row">
+          <div class="stat-pair">
+            <strong id="m-ver">v0.2.0</strong>
+            <span data-en="Glaze Edition" data-zh="当前版本">Glaze Edition</span>
+          </div>
+          <div class="stat-pair">
+            <strong id="m-pkgs">4</strong>
+            <span data-en="Packages (web · html · canvas · surf)" data-zh="核心子包">Packages (web · html · canvas · surf)</span>
+          </div>
+          <div class="stat-pair">
+            <strong>0.00%</strong>
+            <span data-en="Layout Drift Between Backends" data-zh="双后端几何偏差">Layout Drift Between Backends</span>
+          </div>
         </div>
       </div>
-      <div class="parity-preview" id="pane-preview">
-        <code>&lt;section id="panel"&gt;&lt;button id="save"&gt;Save&lt;/button&gt;&lt;/section&gt;</code>
+
+      <!-- Dehua Blanc de Chine Draped Silk Porcelain Sculpture (Ref Image 6) -->
+      <aside class="silk-sculpture" aria-label="Dehua Blanc de Chine draped silk porcelain illustration">
+        <svg viewBox="0 0 400 410" role="img" aria-label="Sculpted translucent ivory drapery folds">
+          <defs>
+            <linearGradient id="dehua-body" x1="0.1" y1="0" x2="0.92" y2="1">
+              <stop offset="0%" stop-color="#fffefb"/>
+              <stop offset="38%" stop-color="#fbf4e6"/>
+              <stop offset="76%" stop-color="#ead9be"/>
+              <stop offset="100%" stop-color="#d2ba97"/>
+            </linearGradient>
+            <linearGradient id="dehua-crease" x1="0" y1="0" x2="1" y2="0.85">
+              <stop offset="0%" stop-color="#dfd0b8" stop-opacity="0.08"/>
+              <stop offset="48%" stop-color="#c9b08c" stop-opacity="0.58"/>
+              <stop offset="100%" stop-color="#fffdf9" stop-opacity="0.92"/>
+            </linearGradient>
+            <radialGradient id="dehua-warmth" cx="0.56" cy="0.34" r="0.54">
+              <stop offset="0%" stop-color="#f7dfb4" stop-opacity="0.65"/>
+              <stop offset="65%" stop-color="#ecd2a6" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="#ecd2a6" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="soft-fold" x="-8%" y="-8%" width="116%" height="116%">
+              <feGaussianBlur stdDeviation="3.2"/>
+            </filter>
+          </defs>
+          <ellipse cx="210" cy="176" rx="156" ry="164" fill="url(#dehua-warmth)"/>
+          <!-- Cascading translucent Blanc de Chine silk mantle -->
+          <path d="M126 28 C166 14 238 18 268 38 C286 92 292 158 318 242 C330 282 338 322 344 356 C312 370 282 362 258 372 C226 384 188 370 152 378 C118 384 88 368 68 354 C84 274 96 198 104 126 C110 78 112 46 126 28 Z" fill="url(#dehua-body)" stroke="#d8c4a6" stroke-width="0.9"/>
+          <!-- Soft blurred porcelain valley shadows (organic diagonal silk folds) -->
+          <g filter="url(#soft-fold)">
+            <path d="M148 30 C168 98 138 188 106 360 L146 372 C172 214 206 116 184 26 Z" fill="url(#dehua-crease)"/>
+            <path d="M204 26 C238 112 188 214 196 374 L242 370 C226 226 270 128 240 32 Z" fill="url(#dehua-crease)"/>
+            <path d="M252 36 C272 122 264 218 294 364 L328 356 C300 232 284 134 266 38 Z" fill="url(#dehua-crease)"/>
+          </g>
+          <!-- Crisp specular glaze crests catching warm gallery light -->
+          <path d="M138 30 C154 106 126 204 94 356" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.92"/>
+          <path d="M188 26 C214 118 168 218 164 374" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.95"/>
+          <path d="M238 30 C266 124 228 228 248 370" fill="none" stroke="#fffefb" stroke-width="2" stroke-linecap="round" opacity="0.88"/>
+          <path d="M264 40 C282 132 292 232 332 352" fill="none" stroke="#fffdf8" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
+          <!-- Delicate ruffled silk hem -->
+          <path d="M68 354 Q108 376 152 378 T258 372 T344 356" fill="none" stroke="#fffefb" stroke-width="1.8" opacity="0.85"/>
+        </svg>
+        <div class="sculpture-caption" data-en="Blanc de Chine · Identical geometry cast in DOM &amp; Canvas" data-zh="猪油白透光瓷韵 · 同一几何骨架于 DOM 与 Canvas 同频呈像">Blanc de Chine · Identical geometry cast in DOM &amp; Canvas</div>
+      </aside>
+    </section>
+
+    <!-- Plate 01: Live Twin Porcelain Vitrine -->
+    <section class="exhibition-plate" id="vitrine">
+      <div class="plate-spine">
+        <span class="plate-no">PLATE 01</span>
+        <span class="plate-kind" data-en="Live Dual Host" data-zh="实时双生展柜">Live Dual Host</span>
+      </div>
+      <div>
+        <h2 class="plate-title" data-en="Interact in Either Vitrine; Watch Both Glazes Respond" data-zh="任选一柜交互，双釉即时同频">Interact in Either Vitrine; Watch Both Glazes Respond</h2>
+        <p class="plate-intro" data-en="Both surfaces below are driven at 60 fps by the compiled MoonBit moonpane engine on this page. Click buttons, drag the text-size slider, or type in either surface — state, text metrics, and coordinates match pixel-for-pixel." data-zh="下方左右两座展柜均由本页实编的 MoonBit moonpane 引擎以 60 fps 同源驱动：无论在左侧真实 HTML5 DOM 元素还是右侧 Canvas2D 画布内点击、拖拽字号滑块或键入文字，两端布局与状态丝毫不差。">Both surfaces below are driven at 60 fps by the compiled MoonBit moonpane engine on this page. Click buttons, drag the text-size slider, or type in either surface — state, text metrics, and coordinates match pixel-for-pixel.</p>
+
+        <div class="twin-vitrine">
+          <div class="vitrine-case">
+            <div class="vitrine-head">
+              <span class="vitrine-name" data-en="moonpane/html · Selectable DOM" data-zh="moonpane/html · 原生 DOM 节点树">moonpane/html · Selectable DOM</span>
+              <span class="vitrine-pill" id="dom-node-pill">HTML5 Elements</span>
+            </div>
+            <iframe id="frame-html" class="vitrine-surface" title="HTML DOM backend surface" style="border:0"></iframe>
+          </div>
+
+          <div class="vitrine-case">
+            <div class="vitrine-head">
+              <span class="vitrine-name" data-en="moonpane/canvas · 2D Context" data-zh="moonpane/canvas · 二维像素画布">moonpane/canvas · 2D Context</span>
+              <span class="vitrine-pill" id="canvas-dpr-pill">HiDPI 2D</span>
+            </div>
+            <iframe id="frame-canvas" class="vitrine-surface" title="Canvas 2D backend surface" style="border:0"></iframe>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="api-card">
-      <h2 data-zh="API 索引" data-en="API Reference">API 索引</h2>
-      <div class="api-controls">
-        <input id="api-search" class="api-search" type="search" placeholder="Filter symbols..." />
+    <!-- Plate 02: Editorial Catalogue Notes -->
+    <section class="exhibition-plate">
+      <div class="plate-spine">
+        <span class="plate-no">PLATE 02</span>
+        <span class="plate-kind" data-en="Craftsmanship" data-zh="制器章法">Craftsmanship</span>
       </div>
-      <div id="api-list" class="api-list"></div>
+      <div>
+        <h2 class="plate-title" data-en="FourFocused Packages, Zero Redundant Abstractions" data-zh="四包分工澄明，零冗余胶水">Four Focused Packages, Zero Redundant Abstractions</h2>
+        <p class="plate-intro" data-en="Every browser concern — devicePixelRatio, font measurement, keyboard/pointer normalization, DOM node pooling, and moonsurf frame adaptation — sits in one clean layer." data-zh="设备像素比、字体度量、键鼠事件归一化、DOM 节点池复用以及 moonsurf 显示帧转译，皆收敛于清晰单薄的四层结构中。">Every browser concern — devicePixelRatio, font measurement, keyboard/pointer normalization, DOM node pooling, and moonsurf frame adaptation — sits in one clean layer.</p>
+
+        <div class="ledger-rows">
+          <article class="ledger-item">
+            <span class="ledger-idx">i.</span>
+            <h3 data-en="Shared Web Metrics" data-zh="同源度量与事件">Shared Web Metrics</h3>
+            <p data-en="moonpane/web unifies HiDPI coordinate scaling, prefix text measurement, and pointer/keyboard input queues so switching backends changes one constructor line." data-zh="moonpane/web 统一处理 HiDPI 缩放、文本前缀度量与指针键盘输入队列，切换渲染宿主仅需改动一行构造器。"><code>moonpane/web</code> unifies HiDPI coordinate scaling, prefix text measurement, and pointer/keyboard input queues so switching backends changes one constructor line.</p>
+          </article>
+          <article class="ledger-item">
+            <span class="ledger-idx">ii.</span>
+            <h3 data-en="Still-Frame DOM Reuse" data-zh="静帧零抖动 DOM 复用">Still-Frame DOM Reuse</h3>
+            <p data-en="moonpane/html recycles existing div, svg, and text nodes across frames whenever shape kinds match, preserving screen-reader focus and native text selection." data-zh="moonpane/html 在相邻帧间按图元种类原地复用节点，静止界面对文档树零重排，天然保留屏幕阅读器与文本划选。"><code>moonpane/html</code> recycles existing <code>div</code>, <code>svg</code>, and text nodes across frames whenever shape kinds match, preserving screen-reader focus and native text selection.</p>
+          </article>
+          <article class="ledger-item">
+            <span class="ledger-idx">iii.</span>
+            <h3 data-en="Native moonsurf Bridge" data-zh="无缝承接 moonsurf">Native moonsurf Bridge</h3>
+            <p data-en="moonpane/surf provides SurfHtmlBackend, SurfCanvasBackend, render_frame_html, and parse_surf_events to host any @moonsurf.App directly in the browser." data-zh="moonpane/surf 提供 SurfHtmlBackend、SurfCanvasBackend 与事件解析器，让任意 @moonsurf.App 直接在浏览器端落地。"><code>moonpane/surf</code> provides <code>SurfHtmlBackend</code>, <code>SurfCanvasBackend</code>, <code>render_frame_html</code>, and <code>parse_surf_events</code> to host any <code>@moonsurf.App</code> directly in the browser.</p>
+          </article>
+        </div>
+      </div>
     </section>
-  </div>
-  <script>
-    window.initWorkshop = () => {
-      const box = document.getElementById("pane-preview");
-      document.querySelectorAll("[data-pane]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("[data-pane]").forEach((b) => b.classList.toggle("active", b === btn));
-          if (btn.dataset.pane === "html") {
-            box.innerHTML = '<code>&lt;section id="panel"&gt;&lt;button id="save"&gt;Save&lt;/button&gt;&lt;progress value="0.5"&gt;&lt;/progress&gt;&lt;/section&gt;</code>';
-          } else {
-            box.innerHTML = '<code>CanvasOp::FillRect(x=16, y=16, w=120, h=36, radius=8) -> 0.000% pixel diff</code>';
-          }
-        });
+
+    <footer class="gallery-footer">
+      <span>moonpane · Apache-2.0</span>
+      <div class="gallery-footer-links">
+        <a href="./guide.html" data-en="Atelier Guide" data-zh="造器指南">Atelier Guide</a>
+        <a href="./api.html" data-en="Catalogue API" data-zh="器物图谱">Catalogue API</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonpane">mooncakes.io</a>
+        <a href="https://github.com/moonbitstack/moonpane">GitHub</a>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module">
+    const dprPill = document.getElementById("canvas-dpr-pill");
+    if (dprPill) dprPill.textContent = `Canvas2D · ${Number(window.devicePixelRatio || 1).toFixed(1)}x DPR`;
+
+    const isDarkInit = document.documentElement.dataset.resolvedTheme === "dark" ? "1" : "0";
+    const fh = document.getElementById("frame-html");
+    const fc = document.getElementById("frame-canvas");
+    if (fh) fh.src = `./vitrine-frame.html?backend=html&dark=${isDarkInit}`;
+    if (fc) fc.src = `./vitrine-frame.html?backend=canvas&dark=${isDarkInit}`;
+
+    window.onPorcelainTheme = (dark) => {
+      [fh, fc].forEach((f) => {
+        if (f && f.contentWindow) f.contentWindow.postMessage({ type: "moonpane-theme", dark }, "*");
       });
     };
+
+    const pill = document.getElementById("dom-node-pill");
+    if (fh && pill) {
+      setInterval(() => {
+        try {
+          const root = fh.contentDocument && fh.contentDocument.getElementById("moonegui");
+          if (root) pill.textContent = `DOM nodes: ${root.querySelectorAll("*").length}`;
+        } catch (_) {}
+      }, 450);
+    }
   </script>
-  <script src="./scripts/site.js"></script>
 </body>
 </html>

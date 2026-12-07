@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catalogue API — moonpane</title>
+  <meta name="description" content="Complete API catalogue for moonpane generated from pkg.generated.mbti and source doc comments." />
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles/porcelain.css" />
+  <script src="./scripts/vitrine.js"></script>
+</head>
+<body>
+  <header class="vitrine-bar">
+    <div class="vitrine-bar-inner">
+      <a class="gallery-brand" href="./" aria-label="moonpane home">
+        <img src="./assets/logo.svg" alt="" width="30" height="30" />
+        <span class="gallery-brand-name">moonpane</span>
+        <span class="gallery-sub" data-en="Blanc de Chine Browser Host" data-zh="德化白瓷 · 双路浏览器宿主">Blanc de Chine Browser Host</span>
+      </a>
+      <nav class="gallery-nav" aria-label="Primary">
+        <a href="./" data-en="Exhibition" data-zh="双瓷展厅">Exhibition</a>
+        <a href="./guide.html" data-en="Atelier Guide" data-zh="造器指南">Atelier Guide</a>
+        <a href="./api.html" aria-current="page" data-en="Catalogue API" data-zh="器物图谱">Catalogue API</a>
+      </nav>
+      <div class="gallery-actions">
+        <button class="glaze-btn" id="glaze-trigger" type="button" aria-label="Glaze illumination">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 2.6a5.4 5.4 0 0 1 0 10.8z" fill="currentColor"/></svg>
+          <span id="glaze-mode-label">Auto</span>
+        </button>
+        <div class="glaze-popover" id="glaze-popover" role="dialog" aria-label="Glaze and timezone">
+          <div class="pop-label" data-en="Glaze Illumination" data-zh="釉光四态">Glaze Illumination</div>
+          <div class="pop-grid">
+            <button class="pop-opt" type="button" data-theme-opt="system" data-en="Auto" data-zh="随系统">Auto</button>
+            <button class="pop-opt" type="button" data-theme-opt="light" data-en="Blanc Ivory" data-zh="象牙白瓷">Blanc Ivory</button>
+            <button class="pop-opt" type="button" data-theme-opt="dark" data-en="Vitrine Night" data-zh="暗室展柜">Vitrine Night</button>
+            <button class="pop-opt" type="button" data-theme-opt="scheduled" data-en="Scheduled" data-zh="按时轮转">Scheduled</button>
+          </div>
+          <div class="pop-label" data-en="Timezone" data-zh="时区">Timezone</div>
+          <select class="tz-picker" id="tz-picker" aria-label="Timezone"></select>
+        </div>
+        <button class="glaze-btn" id="lang-toggle" type="button">中文</button>
+        <a class="glaze-btn" href="https://github.com/moonbitstack/moonpane" aria-label="GitHub repository" title="GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-1.17-.89-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="gallery-wrap">
+    <section class="subpage-head">
+      <span class="catalogue-tag" data-en="Catalogue API · v<!-- VERSION -->" data-zh="器物图谱 · v<!-- VERSION -->">Catalogue API · v<!-- VERSION --></span>
+      <h1 class="hero-headline"><span data-en="Complete Surface" data-zh="全量公开">Complete Surface</span> <em data-en="Catalogue." data-zh="接口图谱。">Catalogue.</em></h1>
+      <p class="hero-prose" data-en="<!-- PKG_COUNT --> packages · <!-- ITEM_COUNT --> public declarations generated directly from pkg.generated.mbti." data-zh="共收录 <!-- PKG_COUNT --> 个子包 · <!-- ITEM_COUNT --> 项公开接口声明，由源码与接口文件自动生成。"><!-- PKG_COUNT --> packages · <!-- ITEM_COUNT --> public declarations generated directly from pkg.generated.mbti.</p>
+    </section>
+
+    <div class="atelier-grid">
+      <aside class="atelier-nav">
+        <h4 data-en="Packages" data-zh="子包目录">Packages</h4>
+        <!-- PKG_NAV -->
+      </aside>
+      <div>
+        <input class="catalogue-search" id="catalogue-search" type="search" placeholder="Filter methods and types..." data-placeholder-en="Filter methods and types..." data-placeholder-zh="搜索类型与方法签名…" aria-label="Filter declarations" />
+        <!-- GENERATED_API -->
+      </div>
+    </div>
+
+    <footer class="gallery-footer">
+      <span>moonpane · v<!-- VERSION --> · Apache-2.0</span>
+      <div class="gallery-footer-links">
+        <a href="./" data-en="Exhibition" data-zh="双瓷展厅">Exhibition</a>
+        <a href="./guide.html" data-en="Atelier Guide" data-zh="造器指南">Atelier Guide</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonpane">mooncakes.io</a>
+        <a href="https://github.com/moonbitstack/moonpane">GitHub</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

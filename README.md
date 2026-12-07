@@ -1,6 +1,19 @@
 <!-- Copyright 2026 Leo Cheng -->
 
+<div align="center">
+
+<img src="docs/assets/logo.svg" alt="moonpane" width="76" height="76" />
+
 # moonpane
+
+<p>
+<a href="https://moonbitstack.github.io/moonpane/">Exhibition</a> ·
+<a href="https://moonbitstack.github.io/moonpane/guide.html">Guide</a> ·
+<a href="https://moonbitstack.github.io/moonpane/api.html">API</a> ·
+<a href="https://mooncakes.io/docs/moonbitstack/moonpane">mooncakes</a>
+</p>
+
+</div>
 
 The browser host for [moonegui](https://github.com/moonbitstack/moonegui): a
 frame laid out by the library, drawn by a page.

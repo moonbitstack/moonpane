@@ -134,6 +134,42 @@ pub fn start_html() -> Unit {
 }
 
 ///|
+/// Drive both the HTML element surface and the 2D canvas surface in lockstep
+/// from the same state so the documentation vitrine shows both backends live.
+#export_name("start_twin")
+pub fn start_twin(canvas_id : String, html_id : String) -> Unit {
+  let canvas : @canvas.Canvas = @canvas.Canvas::new(id=canvas_id)
+  let page : @html.Html = @html.Html::new(id=html_id)
+  let c_ctx = @ctx.Ctx::new(canvas)
+  let h_ctx = @ctx.Ctx::new(page)
+  canvas.listen()
+  page.listen()
+  let mut last = @web.now()
+  frames(fn() {
+    let now = @web.now()
+    let dt = now - last
+    last = now
+    dress(h_ctx)
+    let h_out = h_ctx.run(page.raw(now, dt), ui)
+    page.begin(h_ctx.style().background)
+    @back.play(h_out.shapes, page)
+    page.end()
+
+    dress(c_ctx)
+    let c_out = c_ctx.run(canvas.raw(now, dt), ui)
+    canvas.clear(c_ctx.style().background)
+    @back.play(c_out.shapes, canvas)
+  })
+}
+
+///|
+/// Set the demonstration palette from the host page theme.
+#export_name("set_demo_dark")
+pub fn set_demo_dark(dark : Bool) -> Unit {
+  demo.theme = dark
+}
+
+///|
 /// The style this frame is drawn with, which the demonstration itself chooses.
 fn dress(context : @ctx.Ctx) -> Unit {
   context.set_style(if demo.theme { @ctx.dark } else { @ctx.light })
