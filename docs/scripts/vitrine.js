@@ -234,7 +234,7 @@
   }
 
   function wireSpine() {
-    const links = Array.from(document.querySelectorAll(".spine a[href^='#']"));
+    const links = Array.from(document.querySelectorAll(".groove a[href^='#']"));
     if (!links.length) return;
     const targets = links
       .map((link) => document.getElementById(link.getAttribute("href").slice(1)))

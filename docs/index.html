@@ -3,413 +3,230 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>moonpane — one frame, cast on a canvas or into the document</title>
-  <meta name="description" content="A browser host for MoonBit interfaces: the same laid-out frame painted on a 2D canvas or built as HTML elements, with one set of metrics behind both." />
+  <title>moonpane — one frame, two surfaces</title>
+  <meta name="description" content="A browser host for MoonBit interfaces: one laid-out frame, painted on a 2D canvas or cut into the document as elements, with one set of metrics behind both." />
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./styles/porcelain.css" />
   <script src="./scripts/vitrine.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main" data-en="Skip to the exhibit" data-zh="跳至展品">Skip to the exhibit</a>
+  <a class="skip" href="#main" data-en="Skip to the sheet" data-zh="跳至瓷面">Skip to the sheet</a>
 
-  <header class="masthead">
-    <div class="masthead-inner">
-      <a class="brand" href="./" aria-label="moonpane home">
-        <img class="brand-mark" src="./assets/logo.svg" alt="" width="34" height="34" />
-        <span class="brand-text">
-          <span class="brand-name">moonpane</span>
-          <span class="brand-note" data-en="Blanc de Chine browser host" data-zh="德化白瓷 · 浏览器宿主">Blanc de Chine browser host</span>
-        </span>
+  <header class="cap">
+    <div class="cap-in">
+      <a class="seal" href="./" aria-label="moonpane home">
+        <img src="./assets/logo.svg" alt="" width="30" height="30" />
       </a>
-      <nav class="plates" aria-label="Primary">
-        <a href="./" aria-current="page" data-en="Vitrine" data-zh="展厅">Vitrine</a>
-        <a href="./guide.html" data-en="Atelier" data-zh="造器">Atelier</a>
+      <span class="wordmark">moonpane</span>
+      <nav class="index-links" aria-label="Primary">
+        <a href="./" aria-current="page" data-en="The sheet" data-zh="瓷面">The sheet</a>
+        <a href="./guide.html" data-en="Atelier" data-zh="作坊">Atelier</a>
         <a href="./api.html" data-en="Catalogue" data-zh="图谱">Catalogue</a>
       </nav>
-      <div class="actions">
-        <button class="lamp" id="glaze-trigger" type="button" aria-label="Glaze illumination" aria-expanded="false">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M8 2.8a5.2 5.2 0 0 1 0 10.4z" fill="currentColor"/></svg>
+      <div class="tools">
+        <button class="stone" id="glaze-trigger" type="button" aria-label="Glaze illumination" aria-expanded="false">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.1" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M8 2.9a5.1 5.1 0 0 1 0 10.2z" fill="currentColor"/></svg>
         </button>
         <div class="glaze-pop" id="glaze-popover" role="dialog" aria-label="Glaze and timezone">
           <div class="pop-label" data-en="Glaze illumination" data-zh="釉光四态">Glaze illumination</div>
           <div class="pop-grid">
             <button class="pop-opt" type="button" data-theme-opt="system" data-en="Follow the room" data-zh="随系统">Follow the room</button>
             <button class="pop-opt" type="button" data-theme-opt="light" data-en="Daylight" data-zh="日光">Daylight</button>
-            <button class="pop-opt" type="button" data-theme-opt="dark" data-en="Night lamp" data-zh="夜灯">Night lamp</button>
+            <button class="pop-opt" type="button" data-theme-opt="dark" data-en="Kiln night" data-zh="夜窑">Kiln night</button>
             <button class="pop-opt" type="button" data-theme-opt="scheduled" data-en="By the clock" data-zh="按时轮转">By the clock</button>
           </div>
           <div class="pop-label" data-en="Timezone" data-zh="时区">Timezone</div>
           <select class="tz-picker" id="tz-picker" aria-label="Timezone"></select>
         </div>
-        <button class="word" id="lang-toggle" type="button">中文</button>
-        <a class="word word-icon" href="https://github.com/moonbitstack/moonpane" aria-label="GitHub repository" title="GitHub">
+        <button class="text-btn" id="lang-toggle" type="button">中文</button>
+        <a class="text-btn icon-btn" href="https://github.com/moonbitstack/moonpane" aria-label="GitHub repository" title="GitHub">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-1.17-.89-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
         </a>
       </div>
     </div>
-    <span class="masthead-hem" aria-hidden="true"></span>
   </header>
 
-  <main class="shell" id="main">
-    <section class="overture">
-      <div>
-        <p class="eyebrow" data-en="Exhibit 00 · One frame, two media" data-zh="器物第〇号 · 一帧，两媒">Exhibit 00 · One frame, two media</p>
-        <h1 class="display"><span data-en="One frame," data-zh="一帧既定，">One frame,</span><br /><em data-en="cast twice." data-zh="双媒成器。">cast twice.</em></h1>
-        <p class="lede" data-en="moonpane takes a frame laid out by moonegui and sets it in a browser two ways: painted onto a 2D canvas, or built into the document as elements. Both answer the same contract — one rectangle, one measured text, one pointer event — so moving a program from one surface to the other is a line of code." data-zh="moonpane 承接 moonegui 排好的界面帧，以两种方式置于浏览器：或以二维画布逐笔绘制，或化作文档中的元素树。两者共用同一份契约——同一个矩形、同一份实测文字、同一枚指针事件——于是更换承载面只需一行代码。">moonpane takes a frame laid out by moonegui and sets it in a browser two ways: painted onto a 2D canvas, or built into the document as elements. Both answer the same contract — one rectangle, one measured text, one pointer event — so moving a program from one surface to the other is a line of code.</p>
+  <main class="sheet" id="main">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="kicker" data-en="Blanc de Chine · browser host" data-zh="德化白瓷 · 浏览器宿主">Blanc de Chine · browser host</p>
+        <h1 class="incised"><span data-en="One frame," data-zh="一帧既定，">One frame,</span><br /><em data-en="two surfaces." data-zh="两面成器。">two surfaces.</em></h1>
+        <p class="lede" data-en="moonpane takes a frame laid out by moonegui and sets it in the browser twice: painted onto a 2D canvas, or cut into the document as elements. One contract, one measurement, one pointer event behind both — moving a program between them is a line of code." data-zh="moonpane 承接 moonegui 排好的界面帧，在浏览器中两度成器：或以二维画布逐笔绘制，或化作文档里的元素。同一契约、同一份度量、同一枚指针事件——两面之间只隔一行代码。">moonpane takes a frame laid out by moonegui and sets it in the browser twice: painted onto a 2D canvas, or cut into the document as elements. One contract, one measurement, one pointer event behind both — moving a program between them is a line of code.</p>
 
-        <div class="slip">
+        <div class="install">
           <code id="install-cmd">moon add moonbitstack/moonpane</code>
-          <button class="slip-copy" type="button" data-copy="#install-cmd" data-en="Copy" data-zh="复制">Copy</button>
+          <button class="copy" type="button" data-copy="#install-cmd" data-en="Copy" data-zh="复制">Copy</button>
         </div>
 
-        <ul class="seals">
-          <li>
-            <span class="seal-n" id="m-ver">v0.2.0</span>
-            <span class="seal-c" data-en="Release" data-zh="当前版本">Release</span>
-          </li>
-          <li>
-            <span class="seal-n" id="m-pkgs">4</span>
-            <span class="seal-c" data-en="Packages" data-zh="子包">Packages</span>
-          </li>
-          <li>
-            <span class="seal-n">8</span>
-            <span class="seal-c" data-en="Kinds of input line, one queue" data-zh="输入行种类，共用一队列">Kinds of input line, one queue</span>
-          </li>
+        <ul class="facts">
+          <li><b id="m-ver">v0.2.0</b><span data-en="Release" data-zh="当前版本">Release</span></li>
+          <li><b id="m-pkgs">4</b><span data-en="Packages" data-zh="子包">Packages</span></li>
+          <li><b>8</b><span data-en="Kinds of input line" data-zh="输入行种类">Kinds of input line</span></li>
         </ul>
       </div>
 
-      <figure class="object">
-        <svg class="scene" viewBox="0 0 420 520" role="img" aria-label="A lit porcelain case holding a hanging mantle of translucent silk">
+      <figure class="vessel">
+        <svg viewBox="0 0 520 600" role="img" aria-label="The mouth of a thin-walled porcelain bowl, seen from above, its rim catching light">
           <defs>
-            <linearGradient id="v-frame" x1=".12" y1="0" x2=".88" y2="1">
-              <stop offset="0" stop-color="#fffefb" />
-              <stop offset=".38" stop-color="#f9efdb" />
-              <stop offset=".72" stop-color="#e6cfa9" />
-              <stop offset="1" stop-color="#bd9767" />
+            <linearGradient id="b-lip" x1=".06" y1="0" x2=".94" y2="1">
+              <stop offset="0" stop-color="#fffefc"/><stop offset=".26" stop-color="#fef9ef"/>
+              <stop offset=".55" stop-color="#f8ebd6"/><stop offset=".8" stop-color="#e8d2ae"/><stop offset="1" stop-color="#cfb186"/>
             </linearGradient>
-            <linearGradient id="v-bevel" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#ffffff" stop-opacity=".95" />
-              <stop offset=".34" stop-color="#ffffff" stop-opacity=".08" />
-              <stop offset=".78" stop-color="#7d5a32" stop-opacity=".16" />
-              <stop offset="1" stop-color="#7d5a32" stop-opacity=".42" />
+            <linearGradient id="b-shade" x1=".36" y1="0" x2=".64" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".34" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset=".7" stop-color="#7b582f" stop-opacity=".1"/><stop offset="1" stop-color="#7b582f" stop-opacity=".3"/>
             </linearGradient>
-            <linearGradient id="v-recess" x1=".18" y1="0" x2=".82" y2="1">
-              <stop offset="0" stop-color="#241a10" stop-opacity=".62" />
-              <stop offset=".3" stop-color="#3f2e1c" stop-opacity=".3" />
-              <stop offset=".7" stop-color="#4a3722" stop-opacity=".18" />
-              <stop offset="1" stop-color="#221810" stop-opacity=".52" />
+            <linearGradient id="b-amber" x1=".05" y1="1" x2=".95" y2=".15">
+              <stop offset="0" stop-color="#c2863f" stop-opacity=".75"/><stop offset=".42" stop-color="#e0b473" stop-opacity=".45"/>
+              <stop offset=".7" stop-color="#f6dcb2" stop-opacity=".12"/><stop offset="1" stop-color="#fdf1d8" stop-opacity="0"/>
             </linearGradient>
-            <linearGradient id="v-p1" x1=".1" y1="0" x2=".8" y2="1">
-              <stop offset="0" stop-color="#fffefb" />
-              <stop offset=".42" stop-color="#fcf3e1" />
-              <stop offset=".78" stop-color="#f1ddba" />
-              <stop offset="1" stop-color="#dcbf93" />
-            </linearGradient>
-            <linearGradient id="v-p2" x1=".2" y1="0" x2=".9" y2="1">
-              <stop offset="0" stop-color="#f7ead1" />
-              <stop offset=".4" stop-color="#eed9b2" />
-              <stop offset=".8" stop-color="#d8b886" />
-              <stop offset="1" stop-color="#c09d6c" />
-            </linearGradient>
-            <linearGradient id="v-p3" x1=".3" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#fdf5e6" stop-opacity=".95" />
-              <stop offset=".5" stop-color="#f2dfbd" stop-opacity=".9" />
-              <stop offset="1" stop-color="#e0c296" stop-opacity=".95" />
-            </linearGradient>
-            <linearGradient id="v-amber" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0" stop-color="#e7b471" stop-opacity=".55" />
-              <stop offset=".55" stop-color="#f1c98d" stop-opacity=".3" />
-              <stop offset="1" stop-color="#f6d9a6" stop-opacity=".08" />
-            </linearGradient>
-            <radialGradient id="v-warm" cx=".5" cy=".45" r=".5">
-              <stop offset="0" stop-color="#f4c887" stop-opacity=".42" />
-              <stop offset="1" stop-color="#f4c887" stop-opacity="0" />
+            <radialGradient id="b-cave" cx=".42" cy=".16" r="1.02">
+              <stop offset="0" stop-color="#8a6c47" stop-opacity=".62"/>
+              <stop offset=".3" stop-color="#ab8c63" stop-opacity=".5"/>
+              <stop offset=".58" stop-color="#cbae85" stop-opacity=".36"/>
+              <stop offset=".82" stop-color="#e7d3b1" stop-opacity=".22"/>
+              <stop offset="1" stop-color="#f8eed9" stop-opacity=".1"/>
             </radialGradient>
-            <linearGradient id="v-cone" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#f7d194" stop-opacity=".5" />
-              <stop offset=".4" stop-color="#f1c380" stop-opacity=".2" />
-              <stop offset="1" stop-color="#eebd76" stop-opacity="0" />
+            <linearGradient id="b-near" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f6e3c2" stop-opacity="0"/>
+              <stop offset=".42" stop-color="#f4dfbb" stop-opacity=".38"/>
+              <stop offset=".78" stop-color="#fbeccd" stop-opacity=".72"/>
+              <stop offset="1" stop-color="#fff8e8" stop-opacity=".95"/>
             </linearGradient>
-            <linearGradient id="v-plinth" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#fffdf8" />
-              <stop offset=".4" stop-color="#f4e4c8" />
-              <stop offset="1" stop-color="#c8a878" />
+            <linearGradient id="b-innerrim" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6d5029" stop-opacity=".3"/>
+              <stop offset=".4" stop-color="#8a6738" stop-opacity=".12"/>
+              <stop offset="1" stop-color="#c9a56f" stop-opacity="0"/>
             </linearGradient>
-            <linearGradient id="v-topshade" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#2a1d10" stop-opacity=".34" />
-              <stop offset=".55" stop-color="#2a1d10" stop-opacity=".12" />
-              <stop offset="1" stop-color="#2a1d10" stop-opacity="0" />
-            </linearGradient>
-            <linearGradient id="v-glass" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#ffffff" stop-opacity=".22" />
-              <stop offset=".3" stop-color="#ffffff" stop-opacity=".03" />
-              <stop offset=".52" stop-color="#ffffff" stop-opacity=".14" />
-              <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
-            </linearGradient>
-            <clipPath id="v-inner">
-              <path d="M58 470 L58 202 C58 114 126 56 210 56 C294 56 362 114 362 202 L362 470 Z" />
-            </clipPath>
-            <filter id="v-soft" x="-25%" y="-25%" width="150%" height="150%">
-              <feGaussianBlur stdDeviation="3" />
-            </filter>
-            <filter id="v-cast" x="-25%" y="-35%" width="150%" height="170%">
-              <feGaussianBlur stdDeviation="14" />
-            </filter>
-            <filter id="v-light" x="-35%" y="-35%" width="170%" height="170%">
-              <feGaussianBlur stdDeviation="10" />
-            </filter>
-            <filter id="v-crease" x="-25%" y="-25%" width="150%" height="150%">
-              <feGaussianBlur stdDeviation="4.5" />
-            </filter>
+            <mask id="b-rimcut">
+              <ellipse cx="250" cy="266" rx="236" ry="172" fill="#fff" transform="rotate(-15 250 266)"/>
+              <ellipse cx="250" cy="268" rx="207" ry="145" fill="#000" transform="rotate(-15 250 266)"/>
+            </mask>
+            <mask id="b-caveclip">
+              <ellipse cx="250" cy="268" rx="207" ry="145" fill="#fff" transform="rotate(-15 250 266)"/>
+            </mask>
+            <filter id="b-cast" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
+            <filter id="b-soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
           </defs>
 
-          <ellipse cx="214" cy="492" rx="180" ry="22" fill="#63441f" opacity=".26" filter="url(#v-cast)" />
-          <path d="M34 470 L34 196 C34 92 112 26 210 26 C308 26 386 92 386 196 L386 470 Z" fill="#6d4c26" opacity=".2" filter="url(#v-cast)" transform="translate(11 12)" />
+          <ellipse cx="286" cy="480" rx="176" ry="30" fill="#6f4f2c" opacity=".14" filter="url(#b-cast)"/>
 
-          <path d="M58 470 L58 202 C58 114 126 56 210 56 C294 56 362 114 362 202 L362 470 Z" fill="url(#v-recess)" />
-
-          <g clip-path="url(#v-inner)">
-            <path d="M154 40 L266 40 L330 470 L90 470 Z" fill="url(#v-cone)" filter="url(#v-light)" />
-            <ellipse cx="210" cy="466" rx="126" ry="14" fill="#f7d194" opacity=".2" filter="url(#v-soft)" />
-            <ellipse cx="300" cy="360" rx="84" ry="118" fill="url(#v-warm)" />
-
-            <g class="mantle-sway" transform="translate(0 122) scale(1 .918) translate(0 -122)">
-              <path d="M108 116 C148 106 272 106 312 118 C322 202 330 342 340 452 C298 464 256 454 214 462 C172 470 132 458 92 450 C100 340 96 200 108 116 Z" fill="url(#v-p1)" />
-
-              <path d="M112 118 C106 202 96 348 90 452 L128 454 C126 348 144 202 147 118 Z" fill="url(#v-p1)" />
-              <path d="M147 118 C144 202 126 348 128 454 L166 455 C164 348 174 202 180 118 Z" fill="url(#v-p2)" />
-              <path d="M180 118 C174 202 164 348 166 455 L206 454 C202 348 204 202 213 118 Z" fill="url(#v-p1)" />
-              <path d="M213 118 C204 202 202 348 206 454 L246 452 C242 348 240 202 246 118 Z" fill="url(#v-p2)" />
-              <path d="M246 118 C240 202 242 348 246 452 L288 450 C284 348 272 202 279 118 Z" fill="url(#v-p1)" />
-              <path d="M279 118 C272 202 284 348 288 450 L330 446 C322 340 304 202 316 118 Z" fill="url(#v-p2)" />
-              <path d="M279 118 C272 202 284 348 288 450 L330 446 C322 340 304 202 316 118 Z" fill="url(#v-amber)" opacity=".8" />
-
-              <g filter="url(#v-crease)" opacity=".85">
-                <path d="M124 120 C116 212 108 348 104 452 L114 454 C116 348 128 212 134 120 Z" fill="#93703f" opacity=".3" />
-                <path d="M159 118 C156 212 142 348 144 454 L154 454 C152 348 164 212 168 118 Z" fill="#93703f" opacity=".26" />
-                <path d="M194 118 C190 212 180 348 182 454 L192 454 C190 348 198 212 202 118 Z" fill="#93703f" opacity=".3" />
-                <path d="M228 118 C224 212 218 348 220 454 L230 452 C226 348 230 212 234 118 Z" fill="#93703f" opacity=".24" />
-                <path d="M262 118 C258 212 256 348 260 452 L270 452 C264 348 262 212 268 118 Z" fill="#93703f" opacity=".28" />
-                <path d="M296 118 C294 212 298 340 302 450 L312 448 C304 340 304 212 310 118 Z" fill="#93703f" opacity=".26" />
-                <path d="M308 118 C304 212 312 340 318 448 L328 446 C318 340 314 212 320 118 Z" fill="#93703f" opacity=".18" />
-              </g>
-
-              <g fill="none" stroke-linecap="round">
-                <path d="M117 120 C108 212 100 350 95 452" stroke="#fffefb" stroke-width="2.2" opacity=".9" />
-                <path d="M156 119 C154 212 140 350 142 454" stroke="#ffffff" stroke-width="2" opacity=".8" />
-                <path d="M190 119 C186 212 176 350 178 454" stroke="#fffdf8" stroke-width="2.4" opacity=".85" />
-                <path d="M225 119 C221 212 215 350 217 454" stroke="#fffdf8" stroke-width="1.8" opacity=".7" />
-                <path d="M260 119 C256 212 252 350 254 453" stroke="#fffefb" stroke-width="2.2" opacity=".78" />
-                <path d="M294 119 C292 212 294 340 298 450" stroke="#fffdf8" stroke-width="1.6" opacity=".6" />
-                <path d="M304 119 C302 212 306 340 310 448" stroke="#fffefb" stroke-width="2" opacity=".7" />
-                <path d="M92 450 C132 460 172 470 214 462 C256 454 298 464 340 452" stroke="#fffdf8" stroke-width="1.5" opacity=".7" />
-                <path d="M92 452 C132 462 172 472 214 464 C256 456 298 466 340 454" stroke="#8b6534" stroke-width="3.2" opacity=".16" transform="translate(0 7)" />
-              </g>
-
-              <g>
-                <path d="M132 102 L288 102" stroke="#a17a46" stroke-width="3.2" stroke-linecap="round" />
-                <path d="M132 100.6 L288 100.6" stroke="#fdf3e0" stroke-width="1.1" stroke-linecap="round" opacity=".85" />
-                <circle cx="132" cy="102" r="3.4" fill="#ecd4ab" stroke="#a17a46" stroke-width=".6" />
-                <circle cx="288" cy="102" r="3.4" fill="#ecd4ab" stroke="#a17a46" stroke-width=".6" />
-                <path d="M108 116 C148 106 272 106 312 118" fill="none" stroke="#b28c58" stroke-width="1" stroke-opacity=".45" />
-                <path d="M108 120 C148 110 272 110 312 122" fill="none" stroke="#7d5a32" stroke-width="2.4" stroke-opacity=".2" filter="url(#v-soft)" />
-              </g>
-            </g>
-
-            <path d="M58 202 C58 114 126 56 210 56 C294 56 362 114 362 202 L362 300 L58 300 Z" fill="url(#v-topshade)" />
-            <path d="M58 202 C58 114 126 56 210 56 C294 56 362 114 362 202 L362 470 L58 470 Z" fill="url(#v-glass)" />
-            <path d="M72 470 L72 204 C72 122 134 68 210 68" fill="none" stroke="#ffffff" stroke-width="1.3" opacity=".38" />
-            <path d="M58 470 L58 202 C58 114 126 56 210 56 C294 56 362 114 362 202 L362 470" fill="none" stroke="#3b2a17" stroke-width="1.6" opacity=".28" />
+          <g mask="url(#b-caveclip)">
+            <rect width="520" height="600" fill="url(#b-cave)"/>
+            <ellipse cx="250" cy="352" rx="207" ry="108" fill="url(#b-near)" transform="rotate(-15 250 352)"/>
+            <ellipse cx="250" cy="284" rx="192" ry="132" fill="none" stroke="#b08d5f" stroke-width="2" opacity=".14" filter="url(#b-soft)" transform="rotate(-15 250 284)"/>
+            <ellipse cx="250" cy="306" rx="184" ry="122" fill="none" stroke="#f7e3bf" stroke-width="1.4" opacity=".28" transform="rotate(-15 250 306)"/>
+            <g mask="url(#b-rimcut)" fill="url(#b-innerrim)"><rect width="520" height="600"/></g>
           </g>
 
-          <path d="M34 470 L34 196 C34 92 112 26 210 26 C308 26 386 92 386 196 L386 470 L362 470 L362 202 C362 114 294 56 210 56 C126 56 58 114 58 202 L58 470 Z" fill="url(#v-frame)" fill-rule="evenodd" />
-          <path d="M34 470 L34 196 C34 92 112 26 210 26 C308 26 386 92 386 196 L386 470" fill="none" stroke="url(#v-bevel)" stroke-width="2.4" />
-          <path d="M33 470 L33 196 C33 91 111 25 210 25 C309 25 387 91 387 196 L387 470" fill="none" stroke="#7d5a32" stroke-width=".7" stroke-opacity=".3" />
-          <path d="M58 470 L58 202 C58 114 126 56 210 56 C294 56 362 114 362 202 L362 470" fill="none" stroke="#fffdf8" stroke-width="1" stroke-opacity=".55" />
+          <g mask="url(#b-rimcut)">
+            <rect width="520" height="600" fill="url(#b-lip)"/>
+            <rect width="520" height="600" fill="url(#b-shade)" opacity=".8"/>
+            <rect width="520" height="600" fill="url(#b-amber)" opacity=".4"/>
+          </g>
 
-          <path d="M34 464 L386 464 L386 484 C386 488 383 490 379 490 L41 490 C37 490 34 488 34 484 Z" fill="url(#v-plinth)" />
-          <path d="M34 464 L386 464" stroke="#fffefb" stroke-width="1.3" stroke-opacity=".85" />
-          <path d="M48 478 L372 478" stroke="#b08a55" stroke-width=".5" stroke-opacity=".5" />
-          <path d="M48 483 L372 483" stroke="#b08a55" stroke-width=".5" stroke-opacity=".32" />
-          <path d="M34 490 L386 490" stroke="#6d4c26" stroke-width="1" stroke-opacity=".25" filter="url(#v-soft)" />
+          <ellipse cx="250" cy="266" rx="235" ry="171" fill="none" stroke="#fffdf8" stroke-width="1.5" opacity=".85" transform="rotate(-15 250 266)"/>
+          <ellipse cx="250" cy="268" rx="208" ry="146" fill="none" stroke="#6f5028" stroke-width="1" opacity=".3" transform="rotate(-15 250 266)"/>
+          <path d="M30 316C74 410 160 462 254 470" fill="none" stroke="#f6d5a0" stroke-width="2.2" opacity=".5" filter="url(#b-soft)"/>
+          <path d="M300 96C368 104 428 148 452 214" fill="none" stroke="#ffffff" stroke-width="5" opacity=".4" stroke-linecap="round" filter="url(#b-soft)"/>
         </svg>
-        <figcaption class="object-label" data-en="A thin-bodied case, lit from above; the mantle inside is silk, the frame around it porcelain." data-zh="薄胎立柜，自上方受光；柜中垂幔为素绢，围合之框为白瓷。">A thin-bodied case, lit from above; the mantle inside is silk, the frame around it porcelain.</figcaption>
+        <figcaption data-en="A thin wall, lit from above; the light passes through the lip and pools amber in the throat." data-zh="薄壁，自上受光；光透过口沿，在器腹深处积成琥珀。">A thin wall, lit from above; the light passes through the lip and pools amber in the throat.</figcaption>
       </figure>
     </section>
 
-    <div class="fold" aria-hidden="true"></div>
+    <section class="plate" id="windows">
+      <header class="plate-head">
+        <span class="numeral">I</span>
+        <h2 class="plate-title" data-en="Two openings, one frame" data-zh="两窗，一帧">Two openings, one frame</h2>
+        <p class="plate-note" data-en="Both openings below run this repository's module, compiled for the browser. Change the text size in one and the other follows: they are cut through the same wall." data-zh="下方两窗各由本仓库编出的模块驱动。在任一侧改动字号，另一侧随即跟随——它们开在同一片瓷壁上。">Both openings below run this repository's module, compiled for the browser. Change the text size in one and the other follows: they are cut through the same wall.</p>
+      </header>
 
-    <section class="plate" id="twin">
-      <div class="plate-head">
-        <span class="plate-no">Plate 01</span>
-        <div>
-          <h2 class="plate-title" data-en="Two panes, one programme" data-zh="双柜并列，一脉同源">Two panes, one programme</h2>
-          <p class="plate-note" data-en="Each case below runs the module from this repository, compiled for the browser. Press a button or drag the size slider in one pane and the other follows: they share a single state, and only the medium differs." data-zh="下方两柜各自由本仓库编译出的模块驱动。在任一侧按键或拖动字号滑块，另一侧随即跟随——两柜共用同一份状态，不同的只是承载媒介。">Each case below runs the module from this repository, compiled for the browser. Press a button or drag the size slider in one pane and the other follows: they share a single state, and only the medium differs.</p>
-        </div>
-      </div>
-
-      <div class="twin">
-        <figure class="case">
-          <div class="case-body">
-            <div class="case-plate">
-              <span class="case-name">moonpane/<b>html</b></span>
-              <span class="case-tag" id="dom-node-pill">HTML5</span>
-              <span class="case-sub" data-en="an element for every shape" data-zh="每一图元各立一元">an element for every shape</span>
-            </div>
-            <div class="case-well"><iframe id="frame-html" title="The interface built as HTML elements" loading="lazy"></iframe></div>
+      <div class="windows">
+        <figure class="window">
+          <div class="window-head">
+            <span class="w-name">moonpane/<b>html</b></span>
+            <span class="w-meta" id="dom-node-pill">HTML5 elements</span>
           </div>
-          <div class="case-foot">
-            <span data-en="Selectable · zoomable · announced" data-zh="可选中 · 可缩放 · 可朗读">Selectable · zoomable · announced</span>
-            <strong id="dom-count">—</strong>
+          <div class="opening"><iframe id="frame-html" title="The interface built as HTML elements" loading="lazy"></iframe></div>
+          <div class="window-foot">
+            <span data-en="One element for every shape" data-zh="每一图元各立一元">One element for every shape</span>
+            <strong data-en="selectable" data-zh="可选中">selectable</strong>
           </div>
         </figure>
 
-        <figure class="case">
-          <div class="case-body">
-            <div class="case-plate">
-              <span class="case-name">moonpane/<b>canvas</b></span>
-              <span class="case-tag" id="canvas-dpr-pill">Canvas2D</span>
-              <span class="case-sub" data-en="one surface, repainted" data-zh="一面画布，逐帧重绘">one surface, repainted</span>
-            </div>
-            <div class="case-well"><iframe id="frame-canvas" title="The same interface painted on a canvas" loading="lazy"></iframe></div>
+        <figure class="window">
+          <div class="window-head">
+            <span class="w-name">moonpane/<b>canvas</b></span>
+            <span class="w-meta" id="canvas-dpr-pill">Canvas2D</span>
           </div>
-          <div class="case-foot">
-            <span data-en="One surface · device pixels" data-zh="单一画布 · 设备像素">One surface · device pixels</span>
+          <div class="opening"><iframe id="frame-canvas" title="The same interface painted on a canvas" loading="lazy"></iframe></div>
+          <div class="window-foot">
+            <span data-en="One surface, painted again each frame" data-zh="一面画布，逐帧重绘">One surface, painted again each frame</span>
             <strong id="canvas-note">—</strong>
           </div>
         </figure>
       </div>
     </section>
 
-    <div class="fold" aria-hidden="true"></div>
-
     <section class="plate" id="packages">
-      <div class="plate-head">
-        <span class="plate-no">Plate 02</span>
-        <div>
-          <h2 class="plate-title" data-en="Four packages on the shelf" data-zh="四器陈架">Four packages on the shelf</h2>
-          <p class="plate-note" data-en="The device pixel ratio, the font measurement, the key and pointer queues and the element pool each live in one place. A program imports what it draws on and leaves the rest." data-zh="像素比、字体度量、按键与指针队列、元素池，各归一处。程序只取它所依赖的那一件，其余不取。">The device pixel ratio, the font measurement, the key and pointer queues and the element pool each live in one place. A program imports what it draws on and leaves the rest.</p>
-        </div>
-      </div>
+      <header class="plate-head">
+        <span class="numeral">II</span>
+        <h2 class="plate-title" data-en="Four wares, one shelf" data-zh="四器，一架">Four wares, one shelf</h2>
+        <p class="plate-note" data-en="The pixel ratio, the font measurement, the key and pointer queues, the element pool: each in one place, each taken only by the program that draws on it." data-zh="像素比、字体度量、按键与指针队列、元素池——各归一处，各由取用它的程序带走。">The pixel ratio, the font measurement, the key and pointer queues, the element pool: each in one place, each taken only by the program that draws on it.</p>
+      </header>
 
-      <div class="shelves">
-        <article class="shelf porcelain">
-          <span class="shelf-seal">i</span>
-          <div>
-            <h3 class="shelf-name">moonpane/<b>web</b></h3>
-            <p class="shelf-desc" data-en="The surface, its size and pixel ratio, the text metrics, and the events the browser sends back as lines of text." data-zh="承载面的大小与像素比、文字度量，以及浏览器以文本行回传的事件。">The surface, its size and pixel ratio, the text metrics, and the events the browser sends back as lines of text.</p>
-          </div>
-          <span class="shelf-glyph" aria-hidden="true">
-            <svg viewBox="0 0 68 44" fill="none" stroke="currentColor" stroke-width="1.1">
-              <path d="M6 34C18 34 18 10 30 10" /><path d="M30 10C42 10 42 34 54 34" /><path d="M62 34V10" />
-              <circle cx="30" cy="10" r="2.4" fill="currentColor" stroke="none" /><circle cx="6" cy="34" r="1.6" fill="currentColor" stroke="none" />
-            </svg>
-          </span>
-        </article>
-
-        <article class="shelf porcelain">
-          <span class="shelf-seal">ii</span>
-          <div>
-            <h3 class="shelf-name">moonpane/<b>canvas</b></h3>
-            <p class="shelf-desc" data-en="A frame painted on a 2D context: rectangles and circles with the corners they ask for, paths, and rows of text, in device pixels." data-zh="在二维上下文中绘制的帧：带指定圆角的矩形与圆、路径、成行文字，皆落在设备像素上。">A frame painted on a 2D context: rectangles and circles with the corners they ask for, paths, and rows of text, in device pixels.</p>
-          </div>
-          <span class="shelf-glyph" aria-hidden="true">
-            <svg viewBox="0 0 68 44" fill="none" stroke="currentColor" stroke-width="1.1">
-              <rect x="8" y="8" width="22" height="12" rx="3.5" /><circle cx="48" cy="14" r="7" />
-              <path d="M8 30H58" stroke-dasharray="2 3" /><path d="M8 37H40" stroke-dasharray="2 3" />
-            </svg>
-          </span>
-        </article>
-
-        <article class="shelf porcelain">
-          <span class="shelf-seal">iii</span>
-          <div>
-            <h3 class="shelf-name">moonpane/<b>html</b></h3>
-            <p class="shelf-desc" data-en="The same frame as elements: a div per rectangle, an svg per path, a row of text the browser lays out itself. Nodes are reused while the kinds match." data-zh="同一帧化作元素：矩形为 div，路径为 svg，文字成行交由浏览器自行排版。种类相同时节点原地复用。">The same frame as elements: a div per rectangle, an svg per path, a row of text the browser lays out itself. Nodes are reused while the kinds match.</p>
-          </div>
-          <span class="shelf-glyph" aria-hidden="true">
-            <svg viewBox="0 0 68 44" fill="none" stroke="currentColor" stroke-width="1.1">
-              <rect x="6" y="8" width="26" height="9" rx="2" /><rect x="14" y="21" width="26" height="9" rx="2" /><rect x="22" y="34" width="26" height="6" rx="2" />
-            </svg>
-          </span>
-        </article>
-
-        <article class="shelf porcelain">
-          <span class="shelf-seal">iv</span>
-          <div>
-            <h3 class="shelf-name">moonpane/<b>surf</b></h3>
-            <p class="shelf-desc" data-en="Adapters for moonsurf: two backends that speak its semantic and drawing calls, and a reader that turns the browser's lines into its events." data-zh="moonsurf 适配层：两个直接应答其语义与绘图调用的后端，以及把浏览器文本行译为 moonsurf 事件的读取器。">Adapters for moonsurf: two backends that speak its semantic and drawing calls, and a reader that turns the browser's lines into its events.</p>
-          </div>
-          <span class="shelf-glyph" aria-hidden="true">
-            <svg viewBox="0 0 68 44" fill="none" stroke="currentColor" stroke-width="1.1">
-              <path d="M8 38V26C8 16 16 10 24 10H44C52 10 60 16 60 26V38" /><path d="M8 38H60" stroke-dasharray="2 3" />
-              <path d="M24 26C28 20 40 20 44 26" />
-            </svg>
-          </span>
-        </article>
-      </div>
+      <ol class="register">
+        <li>
+          <span class="reg-no">i</span>
+          <span class="reg-name">moonpane/<b>web</b></span>
+          <p class="reg-desc" data-en="The surface, its size and pixel ratio, the text metrics, and the browser's events arriving as lines of text." data-zh="承载面的大小与像素比、文字度量，以及以文本行抵达的浏览器事件。">The surface, its size and pixel ratio, the text metrics, and the browser's events arriving as lines of text.</p>
+          <span class="reg-glyph" aria-hidden="true"><svg viewBox="0 0 54 32" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M4 26C14 26 14 6 24 6"/><path d="M24 6C34 6 34 26 44 26"/><path d="M50 26V6"/><circle cx="24" cy="6" r="1.8" fill="currentColor" stroke="none"/></svg></span>
+        </li>
+        <li>
+          <span class="reg-no">ii</span>
+          <span class="reg-name">moonpane/<b>canvas</b></span>
+          <p class="reg-desc" data-en="A frame on a 2D context: rectangles and circles with their corners, paths, and rows of text, all in device pixels." data-zh="二维上下文上的一帧：带圆角的矩形与圆、路径、成行文字，尽落于设备像素。">A frame on a 2D context: rectangles and circles with their corners, paths, and rows of text, all in device pixels.</p>
+          <span class="reg-glyph" aria-hidden="true"><svg viewBox="0 0 54 32" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="5" y="5" width="18" height="10" rx="3"/><circle cx="39" cy="10" r="5"/><path d="M5 22H49" stroke-dasharray="2 3"/><path d="M5 28H33" stroke-dasharray="2 3"/></svg></span>
+        </li>
+        <li>
+          <span class="reg-no">iii</span>
+          <span class="reg-name">moonpane/<b>html</b></span>
+          <p class="reg-desc" data-en="The same frame as elements: a div per rectangle, an svg per path, a row of text the browser lays out itself. Nodes are reused while the kinds match." data-zh="同一帧化作元素：矩形为 div，路径为 svg，文字成行交由浏览器自行排版；种类相同时节点原地复用。">The same frame as elements: a div per rectangle, an svg per path, a row of text the browser lays out itself. Nodes are reused while the kinds match.</p>
+          <span class="reg-glyph" aria-hidden="true"><svg viewBox="0 0 54 32" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="4" y="5" width="22" height="7" rx="1.5"/><rect x="10" y="15" width="22" height="7" rx="1.5"/><rect x="16" y="25" width="22" height="5" rx="1.5"/></svg></span>
+        </li>
+        <li>
+          <span class="reg-no">iv</span>
+          <span class="reg-name">moonpane/<b>surf</b></span>
+          <p class="reg-desc" data-en="Adapters for moonsurf: two backends that answer its semantic and drawing calls, and a reader that turns the browser's lines into its events." data-zh="moonsurf 适配层：两个直接应答其语义与绘图调用的后端，以及把浏览器文本行译为 moonsurf 事件的读取器。">Adapters for moonsurf: two backends that answer its semantic and drawing calls, and a reader that turns the browser's lines into its events.</p>
+          <span class="reg-glyph" aria-hidden="true"><svg viewBox="0 0 54 32" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M5 30V20C5 11 12 6 19 6H35C42 6 49 11 49 20V30"/><path d="M19 20C23 15 31 15 35 20"/></svg></span>
+        </li>
+      </ol>
     </section>
 
-    <div class="fold" aria-hidden="true"></div>
+    <section class="plate" id="answers">
+      <header class="plate-head">
+        <span class="numeral">III</span>
+        <h2 class="plate-title" data-en="What each surface answers" data-zh="两面各应答何物">What each surface answers</h2>
+        <p class="plate-note" data-en="The same shape reaches both, but the trade is fixed: a canvas keeps one surface and repaints it, the document keeps one element per shape and reuses it." data-zh="同一图形抵达两侧，取舍却是定数：画布只守一面、逐帧重绘；文档按图元各立一元、逐帧复用。">The same shape reaches both, but the trade is fixed: a canvas keeps one surface and repaints it, the document keeps one element per shape and reuses it.</p>
+      </header>
 
-    <section class="plate" id="cast">
-      <div class="plate-head">
-        <span class="plate-no">Plate 03</span>
-        <div>
-          <h2 class="plate-title" data-en="What each surface answers" data-zh="两媒各应答何物">What each surface answers</h2>
-          <p class="plate-note" data-en="The same shape reaches both, but the trade is fixed: a canvas keeps one surface and repaints it, the document keeps one element per shape and reuses it." data-zh="同一图形抵达两侧，取舍却是定数：画布只守一面、逐帧重绘；文档按图元各立一元，逐帧复用。">The same shape reaches both, but the trade is fixed: a canvas keeps one surface and repaints it, the document keeps one element per shape and reuses it.</p>
-        </div>
-      </div>
-
-      <div class="ledger">
-        <div class="ledger-row ledger-head">
-          <span data-en="Shape" data-zh="图元">Shape</span>
-          <span>canvas</span>
-          <span>html</span>
-        </div>
-        <div class="ledger-row">
-          <span data-en="A rectangle" data-zh="矩形">A rectangle</span>
-          <span>fillRect</span>
-          <span>a div</span>
-        </div>
-        <div class="ledger-row">
-          <span data-en="A circle" data-zh="圆">A circle</span>
-          <span>arc</span>
-          <span>a div, round</span>
-        </div>
-        <div class="ledger-row">
-          <span data-en="A path" data-zh="路径">A path</span>
-          <span>lineTo</span>
-          <span>an svg</span>
-        </div>
-        <div class="ledger-row">
-          <span data-en="A line of text" data-zh="一行文字">A line of text</span>
-          <span>fillText</span>
-          <span>a div, laid out</span>
-        </div>
-        <div class="ledger-row">
-          <span data-en="Text selection" data-zh="文字选中">Text selection</span>
-          <span data-en="not offered" data-zh="不提供">not offered</span>
-          <span data-en="the document's own" data-zh="沿用文档">the document's own</span>
-        </div>
-        <div class="ledger-row">
-          <span data-en="Between frames" data-zh="帧与帧之间">Between frames</span>
-          <span data-en="repainted" data-zh="整面重绘">repainted</span>
-          <span data-en="reused by kind" data-zh="按类复用">reused by kind</span>
-        </div>
-        <div class="ledger-row">
-          <span data-en="Cost" data-zh="代价">Cost</span>
-          <span data-en="one surface" data-zh="一面">one surface</span>
-          <span data-en="one node per shape" data-zh="每图元一元">one node per shape</span>
-        </div>
+      <div class="engraved">
+        <div class="eng-row eng-head"><span data-en="Shape" data-zh="图元">Shape</span><span>canvas</span><span>html</span></div>
+        <div class="eng-row"><span data-en="A rectangle" data-zh="矩形">A rectangle</span><span>fillRect</span><span>a div</span></div>
+        <div class="eng-row"><span data-en="A circle" data-zh="圆">A circle</span><span>arc</span><span>a div, round</span></div>
+        <div class="eng-row"><span data-en="A path" data-zh="路径">A path</span><span>lineTo</span><span>an svg</span></div>
+        <div class="eng-row"><span data-en="A line of text" data-zh="一行文字">A line of text</span><span>fillText</span><span>a div, laid out</span></div>
+        <div class="eng-row"><span data-en="Text selection" data-zh="文字选中">Text selection</span><span data-en="not offered" data-zh="不提供">not offered</span><span data-en="the document's own" data-zh="沿用文档">the document's own</span></div>
+        <div class="eng-row"><span data-en="Between frames" data-zh="帧与帧之间">Between frames</span><span data-en="repainted" data-zh="整面重绘">repainted</span><span data-en="reused by kind" data-zh="按类复用">reused by kind</span></div>
+        <div class="eng-row"><span data-en="Cost" data-zh="代价">Cost</span><span data-en="one surface" data-zh="一面">one surface</span><span data-en="one node per shape" data-zh="每图元一元">one node per shape</span></div>
       </div>
     </section>
 
     <footer class="colophon">
-      <p class="colophon-note" data-en="Written in MoonBit and compiled to JavaScript. Both cases above are this library, running in this page." data-zh="以 MoonBit 写成，编译为 JavaScript。上方两柜即本库自身，正运行于此页。">Written in MoonBit and compiled to JavaScript. Both cases above are this library, running in this page.</p>
+      <p data-en="Written in MoonBit, compiled to JavaScript. Both openings above are this library, running in this page." data-zh="以 MoonBit 写成，编译为 JavaScript。上方两窗即本库自身，正运行于此页。">Written in MoonBit, compiled to JavaScript. Both openings above are this library, running in this page.</p>
       <div class="colophon-links">
-        <a href="./guide.html" data-en="Atelier guide" data-zh="造器指南">Atelier guide</a>
-        <a href="./api.html" data-en="Catalogue" data-zh="器物图谱">Catalogue</a>
+        <a href="./guide.html" data-en="Atelier" data-zh="作坊">Atelier</a>
+        <a href="./api.html" data-en="Catalogue" data-zh="图谱">Catalogue</a>
         <a href="https://mooncakes.io/docs/moonbitstack/moonpane">mooncakes</a>
         <a href="https://github.com/moonbitstack/moonpane">GitHub</a>
         <span>Apache-2.0</span>

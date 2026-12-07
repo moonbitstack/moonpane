@@ -102,7 +102,7 @@ def main():
 
     total_items = sum(len(e) for _, _, e, _ in packages)
     nav_html = "\n        ".join(
-        f'<a href="#{slug}">{html.escape(pkg_name.split("moonbitstack/")[-1])} <b>({len(entries)})</b></a>'
+        f'<a href="#{slug}" title="{html.escape(pkg_name)}">{html.escape(pkg_name.split("/")[-1])} <b>({len(entries)})</b></a>'
         for pkg_name, slug, entries, _ in packages
     )
 

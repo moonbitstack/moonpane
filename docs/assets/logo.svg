@@ -1,46 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="mark-title">
-  <title id="mark-title">moonpane</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="seal-title">
+  <title id="seal-title">moonpane seal</title>
   <defs>
-    <linearGradient id="body" x1=".08" y1="0" x2=".7" y2="1">
-      <stop offset="0" stop-color="#fffefc"/>
-      <stop offset=".34" stop-color="#fbf0da"/>
-      <stop offset=".66" stop-color="#e6ca97"/>
-      <stop offset="1" stop-color="#bf9259"/>
+    <linearGradient id="seal-body" x1=".18" y1="0" x2=".82" y2="1">
+      <stop offset="0" stop-color="#fffefb"/>
+      <stop offset=".46" stop-color="#fbf3e2"/>
+      <stop offset=".82" stop-color="#eddcbe"/>
+      <stop offset="1" stop-color="#d8bf99"/>
     </linearGradient>
-    <linearGradient id="foundation" x1="0" y1="0" x2=".2" y2="1">
-      <stop offset="0" stop-color="#8e6b3e" stop-opacity="0"/>
-      <stop offset=".7" stop-color="#8e6b3e" stop-opacity=".1"/>
-      <stop offset="1" stop-color="#8e6b3e" stop-opacity=".3"/>
+    <linearGradient id="seal-rim" x1=".1" y1="0" x2=".9" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset=".5" stop-color="#ffffff" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#7f5d33" stop-opacity=".28"/>
     </linearGradient>
-    <linearGradient id="thread" x1="0" y1="0" x2="1" y2=".4">
-      <stop offset="0" stop-color="#f6e6c9" stop-opacity=".95"/>
-      <stop offset=".55" stop-color="#eed7ae" stop-opacity=".75"/>
-      <stop offset="1" stop-color="#e3c393" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="halo" cx=".34" cy=".5" r=".52">
-      <stop offset="0" stop-color="#eec489" stop-opacity=".28"/>
-      <stop offset="1" stop-color="#eec489" stop-opacity="0"/>
-    </radialGradient>
-    <mask id="lune">
-      <rect width="64" height="64" fill="#000"/>
-      <circle cx="28.5" cy="33" r="20.5" fill="#fff"/>
-      <circle cx="38.5" cy="30" r="17.6" fill="#000"/>
-    </mask>
-    <filter id="cast" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="2.4"/>
+    <filter id="seal-cast" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.5"/>
     </filter>
   </defs>
-  <ellipse cx="31" cy="50" rx="19" ry="6.5" fill="#a07c4b" opacity=".18" filter="url(#cast)"/>
-  <ellipse cx="25" cy="33" rx="24" ry="24" fill="url(#halo)"/>
-  <g mask="url(#lune)">
-    <rect width="64" height="64" fill="url(#body)"/>
-    <rect width="64" height="64" fill="url(#foundation)"/>
+  <g transform="rotate(-1.6 32 32)">
+    <rect x="9.4" y="10.4" width="45.2" height="45.2" rx="2.6" fill="#6b4c26" opacity=".28" filter="url(#seal-cast)"/>
+    <rect x="9" y="9" width="45" height="45" rx="2.4" fill="url(#seal-body)"/>
+    <rect x="9.9" y="9.9" width="43.2" height="43.2" rx="1.9" fill="none" stroke="url(#seal-rim)" stroke-width=".7"/>
+    <rect x="11.6" y="11.6" width="39.8" height="39.8" rx="1.2" fill="none" stroke="#8d6a3d" stroke-width=".45" opacity=".3"/>
+    <g fill="none" stroke="#382d20" stroke-width="3.05" stroke-linecap="square">
+      <path d="M20.9 15.2C20.5 26.6 20.5 39.2 20.9 48.4"/>
+      <path d="M20.9 15.2L43.1 15.2L43.1 44.1C43.1 47.3 41.7 49.4 38.4 50"/>
+      <path d="M23.6 26L43.1 26"/>
+      <path d="M23.6 38L43.1 38"/>
+    </g>
+    <g fill="none" stroke="#fffdf8" stroke-width=".5" opacity=".35">
+      <path d="M20.4 15.6C20 26.8 20 39.4 20.4 48.6" transform="translate(0 1.1)"/>
+      <path d="M20.9 16.7L43.1 16.7" transform="translate(0 1.1)"/>
+    </g>
   </g>
-  <g mask="url(#lune)" fill="none">
-    <circle cx="28.5" cy="33" r="20.2" stroke="#fffefb" stroke-width=".9" opacity=".75"/>
-    <circle cx="38.5" cy="30" r="17.6" stroke="#8f6a3a" stroke-width=".9" opacity=".26"/>
-  </g>
-  <path d="M43.6 46.8C48 51 54 52 60 49" fill="none" stroke="url(#thread)" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M43.4 47.7C47 53 52 56 58 55" fill="none" stroke="url(#thread)" stroke-width=".6" stroke-linecap="round" opacity=".8"/>
-  <path d="M33.6 13.2C39 7 48 5 57 7" fill="none" stroke="url(#thread)" stroke-width=".7" stroke-linecap="round" opacity=".75"/>
 </svg>
