@@ -2,39 +2,36 @@
 
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="moonpane" width="76" height="76" />
+<img src="docs/assets/logo.svg" alt="moonpane" width="72" height="72" />
 
 # moonpane
 
+**One frame, cast twice: on a 2D canvas, or into the document as elements.**
+
 <p>
-<a href="https://moonbitstack.github.io/moonpane/">Exhibition</a> ·
-<a href="https://moonbitstack.github.io/moonpane/guide.html">Guide</a> ·
-<a href="https://moonbitstack.github.io/moonpane/api.html">API</a> ·
+<a href="https://moonbitstack.github.io/moonpane/">Exhibit</a> ·
+<a href="https://moonbitstack.github.io/moonpane/guide.html">Atelier</a> ·
+<a href="https://moonbitstack.github.io/moonpane/api.html">Catalogue</a> ·
 <a href="https://mooncakes.io/docs/moonbitstack/moonpane">mooncakes</a>
 </p>
 
 </div>
 
-The browser host for [moonegui](https://github.com/moonbitstack/moonegui): a
-frame laid out by the library, drawn by a page.
+---
 
-`moonpane` is one implementation of the backend contract — three ways to measure
-text and nine to draw — with two ways of drawing it. A frame can go onto a 2D
-canvas, or into the document as elements. Both are the same shapes in the same
-places, so a program can be moved from one to the other by changing one line,
-and a page gets selectable text, zoom and screen readers for nothing.
+moonpane is the browser host for `moonegui`. A frame is laid out once, measured
+once, and then either painted onto a `<canvas>` or built into the page as
+elements. Both surfaces answer the same contract — the same rectangle, the same
+measured string, the same pointer event — so moving a program from one to the
+other is a line of code.
 
-JavaScript only: both backends call into the browser, and the module declares
-that rather than shipping a stub for a target it cannot draw on.
+What the canvas buys is one surface and a repaint. What the document buys is
+selectable text, zoom, screen readers and hardware scrolling, at one element
+per shape. Which one a program wants depends on the program; moonpane makes the
+choice reversible.
 
-## What is here
-
-| Package | What it does |
-|:--:|:--|
-| `web` | What both backends share: the surface, its size and pixel ratio, the text metrics, and the input coming the other way |
-| `canvas` | A frame painted on a 2D context: rectangles, circles, paths and rows of text |
-| `html` | The same frame as elements in the document: a `div` per shape, an `svg` per path, a row of text per row |
-| `surf` | `@moonsurf.Backend` adapters (`SurfHtmlBackend`, `SurfCanvasBackend`) and `parse_surf_events` |
+The library is JavaScript only: both backends call the browser, and there is
+nothing to compile for a target that has no page.
 
 ## Install
 
@@ -42,101 +39,128 @@ that rather than shipping a stub for a target it cannot draw on.
 moon add moonbitstack/moonpane
 ```
 
-Both backends implement `moonbitstack/moonegui/back`, which comes with the
-library the frames are built by.
-
-## Use it
-
-A page has one element for the surface, and the element has an id:
+The page gives the surface one element with an id and a tab index:
 
 ```html
 <canvas id="moonegui" tabindex="0"></canvas>
 ```
 
-`Canvas::new()` takes over the element with that id; pass `id=` for another.
-Then a frame is four steps: listen, run, clear, play.
+## On a canvas
+
+Four moves: listen, run one frame, clear, play the shapes back.
 
 ```moonbit
-let now = 0.0
-let dt = 0.016
-let mut clicks = 0
 let surface : @canvas.Canvas = @canvas.Canvas::new()
 let context = @ctx.Ctx::new(surface)
 surface.listen()
-let out = context.run(surface.raw(now, dt), fn(ui) {
+let out = context.run(surface.raw(0.0, 0.016), fn(ui) {
   @widget.heading(ui, "moonpane") |> ignore
-  if @widget.button(ui, "Press me").clicked {
-    clicks = clicks + 1
-  }
+  @widget.separator(ui) |> ignore
+  @widget.label(ui, "one frame, painted once") |> ignore
 })
 surface.clear(context.style().background)
 @back.play(out.shapes, surface)
 ```
 
-The same program as elements differs in three lines: the surface is an `Html`, a
-frame is opened with the background colour, and it is closed once the shapes are
-in. Elements are reused from the frame before whenever the kind matches, so a
-still interface changes nothing in the document.
+In a page the four moves repeat inside `requestAnimationFrame`, with the time
+and the interval read from `@web.now()`.
+
+## In the document
+
+Only the surface changes. A frame is opened with `begin` and closed with `end`,
+and every element from the frame before is offered for reuse: a still interface
+leaves the document untouched.
 
 ```moonbit
-let surface : @html.Html = @html.Html::new()
-let context = @ctx.Ctx::new(surface)
-surface.listen()
-let out = context.run(surface.raw(now, dt), fn(ui) {
+let page : @html.Html = @html.Html::new()
+let context = @ctx.Ctx::new(page)
+page.listen()
+let out = context.run(page.raw(0.0, 0.016), fn(ui) {
   @widget.heading(ui, "moonpane") |> ignore
+  @widget.label(ui, "one frame, built once") |> ignore
 })
-surface.begin(context.style().background)
-@back.play(out.shapes, surface)
-surface.end()
+page.begin(context.style().background)
+@back.play(out.shapes, page)
+page.end()
 ```
 
-The imports that go with either:
+`page.count()` reports how many elements the last frame left in the document.
 
-```moonbit
-import {
-  "moonbitstack/moonegui/back",
-  "moonbitstack/moonegui/ctx",
-  "moonbitstack/moonegui/widget",
-  "moonbitstack/moonpane/canvas",
-}
-```
-
-## What each backend answers
+## What each surface answers
 
 | | `canvas` | `html` |
 |:--|:--|:--|
 | A rectangle | one `fillRect` | one `div` |
 | A circle | one arc | one `div` with a round border |
-| A path | a few `lineTo` | one `svg` over the page |
-| A row of text | `fillText` | one `div` the browser lays out |
-| Text selection | no | yes, the document's own |
-| Reuse between frames | the canvas is repainted | elements are re-used by kind |
-| Cost | one surface | one element per shape |
+| A path | a few `lineTo` | one `svg` |
+| A line of text | `fillText` | one `div` the browser lays out |
+| Text selection | not offered | the document's own |
+| Between frames | the canvas is repainted | elements reused by kind |
+| Cost | one surface | one node per shape |
 
-Both measure through the same code, in a canvas kept aside for the purpose, so a
-page laid out for one is laid out for the other.
+Text is measured through one piece of code, in a canvas kept aside for the
+purpose, so a page laid out for one surface is laid out identically for the
+other.
 
 ## Input
 
 The browser's events are flattened into lines of text before they cross into
-MoonBit — `m 12 40` for a move, `d 12 40 0 4` for a press with `shift` — because
-a line needs no marshalling on either side. `@web.raw(time, dt)` reads the queue
-that piled up since the last frame and turns it into the events the library
-folds into a frame. The pointer leaving the surface, the surface gaining and
-losing the keyboard, and pasted text are events of their own.
+MoonBit, because a line needs no marshalling on either side and a queue that
+piled up during a long frame is one string.
 
-## The demo
+| Line | Sent when | Carries |
+|:--|:--|:--|
+| `m 12.5 40` | the pointer moves | position |
+| `d 12 40 0 4` | a button goes down | position, button, modifiers |
+| `u 12 40 0 0` | a button comes up | the same |
+| `s 0 -120` | the wheel turns | distance on each axis |
+| `k ArrowLeft 4` | a named key is pressed | key, modifiers |
+| `t hello  world` | text is typed | the characters |
+| `v one\ntwo` | something is pasted | the text, newlines escaped |
+| `f 1` | focus arrives or leaves | held or not |
 
-`src/examples/browser` is every widget on one page, drawn both ways and written
-both ways: as calls and as a tree. From the repository root:
+`@web.raw(time, dt)` reads the queue and turns it into the events a frame is
+built from.
+
+## Packages
+
+| Package | What it holds |
+|:--:|:--|
+| `web` | the surface, its size and pixel ratio, text metrics, and the input queue |
+| `canvas` | a frame painted on a 2D context |
+| `html` | the same frame as elements in the document |
+| `surf` | `@moonsurf` adapters: `SurfHtmlBackend`, `SurfCanvasBackend`, `render_frame_html`, `parse_surf_events` |
+
+## A frame through moonsurf
+
+```moonbit
+test "a moonsurf frame reaches both backends" {
+  let viewport = @spec.Viewport::new(320.0, 120.0, cols=20, rows=4)
+  let frame = @spec.Frame::new(viewport)
+  let html = @surf.SurfHtmlBackend::new(viewport)
+  try! @spec.Backend::present(html, frame)
+  assert_true(html.last_html().contains("moonsurf-root"))
+  let canvas = @surf.SurfCanvasBackend::new(viewport)
+  try! @spec.Backend::present(canvas, frame)
+  assert_eq(canvas.last_ops().length(), 0)
+}
+```
+
+## Seeing it run
+
+`src/examples/browser` is every widget on one page, drawn both ways. From the
+repository root:
 
 ```bash
-moon build --target js
+moon build --target js --release src/examples/browser
+mkdir -p docs/engine
+cp _build/js/release/build/examples/browser/browser.js docs/engine/moonpane.js
 python -m http.server 8741
-# open http://127.0.0.1:8741/hosts/pane/src/examples/browser/index.html
-# ?html for elements instead of a canvas, ?view for the tree,
-# ?view&html for the tree as elements
 ```
+
+Then open `http://127.0.0.1:8741/docs/`: the exhibit runs both surfaces of the
+same interface side by side, and `?html` on the demo page picks elements
+instead of a canvas.
 
 ## License
 

@@ -69,16 +69,19 @@ pub fn now() -> Double {
 }
 
 ///|
+/// How much room a string takes in this font.
 pub impl @back.Backend for Canvas with fn measure(_self, text, font) {
   @web.measure(text, font)
 }
 
 ///|
+/// The distance between the tops of two consecutive lines.
 pub impl @back.Backend for Canvas with fn line_height(_self, font) {
   @web.line_height(font)
 }
 
 ///|
+/// The longest prefix of a string that fits in this width.
 pub impl @back.Backend for Canvas with fn measure_prefix(
   _self,
   text,
@@ -89,16 +92,19 @@ pub impl @back.Backend for Canvas with fn measure_prefix(
 }
 
 ///|
+/// Cut everything drawn from here on to this rectangle.
 pub impl @back.Backend for Canvas with fn push_clip(_self, rect) {
   js_push_clip(rect.min.x, rect.min.y, rect.width(), rect.height())
 }
 
 ///|
+/// Undo the innermost clip.
 pub impl @back.Backend for Canvas with fn pop_clip(_self) {
   js_pop_clip()
 }
 
 ///|
+/// A rectangle, filled, with the four corner radii it asks for.
 pub impl @back.Backend for Canvas with fn fill_rect(_self, rect, corner, color) {
   js_fill_rect(
     rect.min.x,
@@ -117,6 +123,7 @@ pub impl @back.Backend for Canvas with fn fill_rect(_self, rect, corner, color) 
 }
 
 ///|
+/// A rectangle outlined inside its own box, so the stroke adds no width.
 pub impl @back.Backend for Canvas with fn stroke_rect(
   _self,
   rect,
@@ -141,6 +148,7 @@ pub impl @back.Backend for Canvas with fn stroke_rect(
 }
 
 ///|
+/// A circle, filled.
 pub impl @back.Backend for Canvas with fn fill_circle(
   _self,
   centre,
@@ -161,6 +169,7 @@ pub impl @back.Backend for Canvas with fn fill_circle(
 }
 
 ///|
+/// A circle outlined inside its own box.
 pub impl @back.Backend for Canvas with fn stroke_circle(
   _self,
   centre,
@@ -181,6 +190,7 @@ pub impl @back.Backend for Canvas with fn stroke_circle(
 }
 
 ///|
+/// A path drawn between its points, closed or open.
 pub impl @back.Backend for Canvas with fn stroke_path(
   _self,
   points,
@@ -207,6 +217,7 @@ pub impl @back.Backend for Canvas with fn stroke_path(
 }
 
 ///|
+/// A path filled as one closed shape.
 pub impl @back.Backend for Canvas with fn fill_path(_self, points, color) {
   js_begin_path()
   for point in points {
@@ -216,6 +227,7 @@ pub impl @back.Backend for Canvas with fn fill_path(_self, points, color) {
 }
 
 ///|
+/// A line of text with its top-left at a point on the canvas.
 pub impl @back.Backend for Canvas with fn fill_text(
   _self,
   at,

@@ -3,122 +3,214 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Atelier Guide — moonpane</title>
-  <meta name="description" content="Step-by-step guide to hosting MoonBit interfaces in the browser with moonpane/canvas, moonpane/html, and moonpane/surf." />
+  <title>Atelier — moonpane</title>
+  <meta name="description" content="From an empty element to a frame drawn on a canvas or built into the document, with the input the browser sends back." />
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./styles/porcelain.css" />
   <script src="./scripts/vitrine.js"></script>
 </head>
 <body>
-  <header class="vitrine-bar">
-    <div class="vitrine-bar-inner">
-      <a class="gallery-brand" href="./" aria-label="moonpane home">
-        <img src="./assets/logo.svg" alt="" width="30" height="30" />
-        <span class="gallery-brand-name">moonpane</span>
-        <span class="gallery-sub" data-en="Blanc de Chine Browser Host" data-zh="德化白瓷 · 双路浏览器宿主">Blanc de Chine Browser Host</span>
+  <a class="skip" href="#main" data-en="Skip to the guide" data-zh="跳至指南">Skip to the guide</a>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="./" aria-label="moonpane home">
+        <img class="brand-mark" src="./assets/logo.svg" alt="" width="34" height="34" />
+        <span class="brand-text">
+          <span class="brand-name">moonpane</span>
+          <span class="brand-note" data-en="Blanc de Chine browser host" data-zh="德化白瓷 · 浏览器宿主">Blanc de Chine browser host</span>
+        </span>
       </a>
-      <nav class="gallery-nav" aria-label="Primary">
-        <a href="./" data-en="Exhibition" data-zh="双瓷展厅">Exhibition</a>
-        <a href="./guide.html" aria-current="page" data-en="Atelier Guide" data-zh="造器指南">Atelier Guide</a>
-        <a href="./api.html" data-en="Catalogue API" data-zh="器物图谱">Catalogue API</a>
+      <nav class="plates" aria-label="Primary">
+        <a href="./" data-en="Vitrine" data-zh="展厅">Vitrine</a>
+        <a href="./guide.html" aria-current="page" data-en="Atelier" data-zh="造器">Atelier</a>
+        <a href="./api.html" data-en="Catalogue" data-zh="图谱">Catalogue</a>
       </nav>
-      <div class="gallery-actions">
-        <button class="glaze-btn" id="glaze-trigger" type="button" aria-label="Glaze illumination">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 2.6a5.4 5.4 0 0 1 0 10.8z" fill="currentColor"/></svg>
-          <span id="glaze-mode-label">Auto</span>
+      <div class="actions">
+        <button class="lamp" id="glaze-trigger" type="button" aria-label="Glaze illumination" aria-expanded="false">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M8 2.8a5.2 5.2 0 0 1 0 10.4z" fill="currentColor"/></svg>
         </button>
-        <div class="glaze-popover" id="glaze-popover" role="dialog" aria-label="Glaze and timezone">
-          <div class="pop-label" data-en="Glaze Illumination" data-zh="釉光四态">Glaze Illumination</div>
+        <div class="glaze-pop" id="glaze-popover" role="dialog" aria-label="Glaze and timezone">
+          <div class="pop-label" data-en="Glaze illumination" data-zh="釉光四态">Glaze illumination</div>
           <div class="pop-grid">
-            <button class="pop-opt" type="button" data-theme-opt="system" data-en="Auto" data-zh="随系统">Auto</button>
-            <button class="pop-opt" type="button" data-theme-opt="light" data-en="Blanc Ivory" data-zh="象牙白瓷">Blanc Ivory</button>
-            <button class="pop-opt" type="button" data-theme-opt="dark" data-en="Vitrine Night" data-zh="暗室展柜">Vitrine Night</button>
-            <button class="pop-opt" type="button" data-theme-opt="scheduled" data-en="Scheduled" data-zh="按时轮转">Scheduled</button>
+            <button class="pop-opt" type="button" data-theme-opt="system" data-en="Follow the room" data-zh="随系统">Follow the room</button>
+            <button class="pop-opt" type="button" data-theme-opt="light" data-en="Daylight" data-zh="日光">Daylight</button>
+            <button class="pop-opt" type="button" data-theme-opt="dark" data-en="Night lamp" data-zh="夜灯">Night lamp</button>
+            <button class="pop-opt" type="button" data-theme-opt="scheduled" data-en="By the clock" data-zh="按时轮转">By the clock</button>
           </div>
           <div class="pop-label" data-en="Timezone" data-zh="时区">Timezone</div>
           <select class="tz-picker" id="tz-picker" aria-label="Timezone"></select>
         </div>
-        <button class="glaze-btn" id="lang-toggle" type="button">中文</button>
-        <a class="glaze-btn" href="https://github.com/moonbitstack/moonpane" aria-label="GitHub repository" title="GitHub">
+        <button class="word" id="lang-toggle" type="button">中文</button>
+        <a class="word word-icon" href="https://github.com/moonbitstack/moonpane" aria-label="GitHub repository" title="GitHub">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-1.17-.89-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
         </a>
       </div>
     </div>
+    <span class="masthead-hem" aria-hidden="true"></span>
   </header>
 
-  <main class="gallery-wrap">
+  <main class="shell" id="main">
     <section class="subpage-head">
-      <span class="catalogue-tag" data-en="Atelier Guide · JS Target" data-zh="造器指南 · JS 目标">Atelier Guide · JS Target</span>
-      <h1 class="hero-headline"><span data-en="Cast a Frame Into" data-zh="将界面铸入">Cast a Frame Into</span> <em data-en="Canvas or Document." data-zh="画布或文档。">Canvas or Document.</em></h1>
-      <p class="hero-prose" data-en="Walk through installation, Canvas2D loops, zero-churn HTML element surfaces, and moonsurf/surf adapters." data-zh="从安装配置到 Canvas2D 渲染循环、零重排 DOM 元素宿主以及 moonsurf/surf 桥接器。">Walk through installation, Canvas2D loops, zero-churn HTML element surfaces, and moonsurf/surf adapters.</p>
+      <p class="eyebrow" data-en="Atelier · JavaScript target" data-zh="造器 · JavaScript 目标">Atelier · JavaScript target</p>
+      <h1 class="display"><span data-en="Set a frame in" data-zh="将一帧铸入">Set a frame in</span> <em data-en="canvas or document." data-zh="画布或文档。">canvas or document.</em></h1>
+      <p class="lede" data-en="Six steps: one element on a page, a frame painted on a canvas, the same frame built as elements, the input that comes back, the moonsurf adapters, and the places where the two media cannot be the same." data-zh="六步：页面上的一个元素；在画布上绘制一帧；把同一帧化为元素；回传的输入；moonsurf 适配层；以及两种媒介无法完全一致的地方。">Six steps: one element on a page, a frame painted on a canvas, the same frame built as elements, the input that comes back, the moonsurf adapters, and the places where the two media cannot be the same.</p>
     </section>
 
-    <div class="atelier-grid">
-      <aside class="atelier-nav">
-        <h4 data-en="Plates" data-zh="章节">Plates</h4>
-        <a href="#g-canvas" data-en="1. Canvas2D Surface" data-zh="1. Canvas2D 画布宿主">1. Canvas2D Surface</a>
-        <a href="#g-html" data-en="2. HTML5 DOM Surface" data-zh="2. HTML5 DOM 宿主">2. HTML5 DOM Surface</a>
-        <a href="#g-surf" data-en="3. moonsurf Adapter" data-zh="3. moonsurf 适配器">3. moonsurf Adapter</a>
+    <div class="atelier">
+      <aside class="spine" aria-label="Steps">
+        <h4 data-en="Steps" data-zh="步骤">Steps</h4>
+        <a href="#step-1"><b>01</b><span data-en="The slip" data-zh="取器">The slip</span></a>
+        <a href="#step-2"><b>02</b><span data-en="On canvas" data-zh="画布">On canvas</span></a>
+        <a href="#step-3"><b>03</b><span data-en="As elements" data-zh="元素">As elements</span></a>
+        <a href="#step-4"><b>04</b><span data-en="What comes back" data-zh="回传">What comes back</span></a>
+        <a href="#step-5"><b>05</b><span data-en="moonsurf" data-zh="moonsurf">moonsurf</span></a>
+        <a href="#step-6"><b>06</b><span data-en="The seam" data-zh="接缝">The seam</span></a>
       </aside>
 
       <div>
-        <article class="atelier-card" id="g-canvas">
-          <span class="plate-no">STEP 01</span>
-          <h2 data-en="Painting onto a 2D Canvas" data-zh="在二维 Canvas 画布上呈像">Painting onto a 2D Canvas</h2>
-          <p data-en="Bind Canvas::new(id=...) to a canvas element, listen for input, run one frame of widgets, clear the background, and play the resulting shape list." data-zh="将 Canvas::new 绑定至页面画布节点，开启输入监听，运行单帧组件树后清空底色并回放图元列表。">Bind <code>Canvas::new</code> to a <code>&lt;canvas&gt;</code> element, listen for input, run one frame of widgets, clear the background, and play the resulting shape list.</p>
-          <pre class="glaze-code" data-nocheck>moon add moonbitstack/moonpane</pre>
-          <pre class="glaze-code" data-lang="mbt">fn paint_canvas_once() -> Unit {
-  let surface : @canvas.Canvas = @canvas.Canvas::new(id="moonegui")
+        <article class="tablet" id="step-1">
+          <span class="tablet-no">Step 01</span>
+          <h2 class="tablet-h" data-en="The slip, and the element it sits in" data-zh="取用与承载">The slip, and the element it sits in</h2>
+          <p class="tablet-p" data-en="A page gives moonpane one element with an id. A canvas takes the pixels; a div takes the elements. Give it a tab index so it can hold the keyboard." data-zh="页面交给 moonpane 一个带 id 的元素。画布承载像素，div 承载元素。给它一个 tab 序，它才能接住键盘。">A page gives moonpane one element with an id. A <code>canvas</code> takes the pixels; a <code>div</code> takes the elements. Give it a tab index so it can hold the keyboard.</p>
+          <div class="well">
+            <span class="well-tag">html</span>
+            <pre data-nocheck>&lt;canvas id="pane" tabindex="0"&gt;&lt;/canvas&gt;
+&lt;div id="pane" tabindex="0"&gt;&lt;/div&gt;</pre>
+          </div>
+          <p class="tablet-p" data-en="The package is called moonpane, and it is published with the rest of the stack." data-zh="包名为 moonpane，与同栈其余库一同发布。">The package is called <code>moonpane</code>, and it is published with the rest of the stack.</p>
+          <div class="well">
+            <span class="well-tag">shell</span>
+            <pre data-nocheck>moon add moonbitstack/moonpane</pre>
+          </div>
+        </article>
+
+        <article class="tablet" id="step-2">
+          <span class="tablet-no">Step 02</span>
+          <h2 class="tablet-h" data-en="One frame, painted on a canvas" data-zh="一帧，绘于画布">One frame, painted on a canvas</h2>
+          <p class="tablet-p" data-en="A frame is four moves: listen for input, run the interface for one frame, clear the background, play the shapes. The shapes come back as a list, so anything that can paint a list can be the surface." data-zh="一帧四步：开始监听输入；运行一帧界面；清空底色；回放图元。图元以列表返回，因此凡能绘制列表者皆可作承载面。">A frame is four moves: listen for input, run the interface for one frame, clear the background, play the shapes. The shapes come back as a list, so anything that can paint a list can be the surface.</p>
+          <div class="well">
+            <span class="well-tag">moonbit</span>
+            <pre data-lang="mbt">fn mount_canvas() -> Unit {
+  let surface : @canvas.Canvas = @canvas.Canvas::new(id="pane")
   let context = @ctx.Ctx::new(surface)
   surface.listen()
   let out = context.run(surface.raw(0.0, 0.016), fn(ui) {
     @widget.heading(ui, "moonpane") |> ignore
+    @widget.separator(ui) |> ignore
+    @widget.label(ui, "one frame, painted once") |> ignore
   })
   surface.clear(context.style().background)
   @back.play(out.shapes, surface)
 }</pre>
+          </div>
+          <p class="tablet-p" data-en="In a real page the four moves repeat inside requestAnimationFrame, with the time and the interval read from @web.now() each frame." data-zh="在真实页面里，这四步置于 requestAnimationFrame 中循环，时间与间隔每帧取自 @web.now()。">In a real page the four moves repeat inside <code>requestAnimationFrame</code>, with the time and the interval read from <code>@web.now()</code> each frame.</p>
         </article>
 
-        <article class="atelier-card" id="g-html">
-          <span class="plate-no">STEP 02</span>
-          <h2 data-en="Switching to Selectable HTML Elements" data-zh="切换至可选中的原生 DOM 节点">Switching to Selectable HTML Elements</h2>
-          <p data-en="Replace Canvas with Html and wrap @back.play between begin and end. Existing DOM nodes are recycled in place whenever shape kinds match." data-zh="将 Canvas 替换为 Html，并以 begin 与 end 包裹绘制调用；相邻帧种类相同的节点将原地复用。">Replace <code>Canvas</code> with <code>Html</code> and wrap <code>@back.play</code> between <code>begin</code> and <code>end</code>. Existing DOM nodes are recycled in place whenever shape kinds match.</p>
-          <pre class="glaze-code" data-lang="mbt">fn paint_html_once() -> Unit {
-  let surface : @html.Html = @html.Html::new(id="moonegui-dom")
+        <article class="tablet" id="step-3">
+          <span class="tablet-no">Step 03</span>
+          <h2 class="tablet-h" data-en="The same frame, built as elements" data-zh="同一帧，化为元素">The same frame, built as elements</h2>
+          <p class="tablet-p" data-en="Only the surface changes. A frame is opened with begin and closed with end, and every element from the frame before is offered for reuse: a still interface leaves the document untouched, and the text can be selected, zoomed and read aloud." data-zh="只换承载面。一帧以 begin 开启、以 end 收束；上一帧的元素逐个供复用：静止界面不改动文档，文字可选中、可缩放、可朗读。">Only the surface changes. A frame is opened with <code>begin</code> and closed with <code>end</code>, and every element from the frame before is offered for reuse: a still interface leaves the document untouched, and the text can be selected, zoomed and read aloud.</p>
+          <div class="well">
+            <span class="well-tag">moonbit</span>
+            <pre data-lang="mbt">fn mount_elements() -> Unit {
+  let surface : @html.Html = @html.Html::new(id="pane")
   let context = @ctx.Ctx::new(surface)
   surface.listen()
   let out = context.run(surface.raw(0.0, 0.016), fn(ui) {
-    @widget.heading(ui, "Blanc de Chine") |> ignore
+    @widget.heading(ui, "moonpane") |> ignore
+    @widget.separator(ui) |> ignore
+    @widget.label(ui, "one frame, built once") |> ignore
   })
   surface.begin(context.style().background)
   @back.play(out.shapes, surface)
   surface.end()
 }</pre>
+          </div>
+          <p class="tablet-p" data-en="Text is measured once, in a canvas kept aside for the purpose, so a page laid out for one surface is laid out identically for the other." data-zh="文字只量一次，量在一面专设的隐形画布上，故为一面排好的版面，在另一面上分毫不差。">Text is measured once, in a canvas kept aside for the purpose, so a page laid out for one surface is laid out identically for the other.</p>
         </article>
 
-        <article class="atelier-card" id="g-surf">
-          <span class="plate-no">STEP 03</span>
-          <h2 data-en="Hosting moonsurf Frames &amp; Events" data-zh="承接 moonsurf 显示帧与事件流">Hosting moonsurf Frames &amp; Events</h2>
-          <p data-en="SurfHtmlBackend and SurfCanvasBackend implement @moonsurf/spec.Backend directly, translating Semantic and Draw2D primitives without browser boilerplate." data-zh="SurfHtmlBackend 与 SurfCanvasBackend 直接实现 @moonsurf/spec.Backend，零样板代码转译语义节点与二维图元。"><code>SurfHtmlBackend</code> and <code>SurfCanvasBackend</code> implement <code>@spec.Backend</code> directly, translating Semantic and Draw2D primitives without browser boilerplate.</p>
-          <pre class="glaze-code" data-lang="mbt">test {
-  let vp = @spec.Viewport::new(320.0, 120.0)
-  let html_b = @surf.SurfHtmlBackend::new(vp)
-  let canvas_b = @surf.SurfCanvasBackend::new(vp)
-  let frame = @spec.Frame::new(vp)
-  try! @spec.Backend::present(html_b, frame)
-  try! @spec.Backend::present(canvas_b, frame)
-  assert_true(html_b.last_html().length() > 0)
+        <article class="tablet" id="step-4">
+          <span class="tablet-no">Step 04</span>
+          <h2 class="tablet-h" data-en="What comes back from the page" data-zh="页面回传什么">What comes back from the page</h2>
+          <p class="tablet-p" data-en="Input crosses the boundary as lines of text, not as objects: a line needs no marshalling on either side, and a queue that piled up during a long frame is one string. The coordinates are decimal, so a pointer at a fraction of a pixel keeps its fraction." data-zh="输入以文本行跨越边界，而非对象：文本两侧皆无需编组，长帧期间积压的队列也只成一个字符串。坐标为十进制，不足一像素的指针位置也得以保留。">Input crosses the boundary as lines of text, not as objects: a line needs no marshalling on either side, and a queue that piled up during a long frame is one string. The coordinates are decimal, so a pointer at a fraction of a pixel keeps its fraction.</p>
+
+          <div class="ledger" style="margin:1rem 0 0.4rem">
+            <div class="ledger-row ledger-head"><span data-en="Line" data-zh="文本行">Line</span><span data-en="Sent when" data-zh="何时发出">Sent when</span><span data-en="Carries" data-zh="内容">Carries</span></div>
+            <div class="ledger-row"><span>m 12.5 40</span><span data-en="the pointer moves" data-zh="指针移动">the pointer moves</span><span data-en="position" data-zh="位置">position</span></div>
+            <div class="ledger-row"><span>d 12 40 0 4</span><span data-en="a button goes down" data-zh="按键按下">a button goes down</span><span data-en="position, button, modifiers" data-zh="位置、按键、修饰键">position, button, modifiers</span></div>
+            <div class="ledger-row"><span>u 12 40 0 0</span><span data-en="a button comes up" data-zh="按键抬起">a button comes up</span><span data-en="the same" data-zh="同上">the same</span></div>
+            <div class="ledger-row"><span>s 0 -120</span><span data-en="the wheel turns" data-zh="滚轮转动">the wheel turns</span><span data-en="distance on each axis" data-zh="两轴位移">distance on each axis</span></div>
+            <div class="ledger-row"><span>k ArrowLeft 4</span><span data-en="a named key is pressed" data-zh="命名键按下">a named key is pressed</span><span data-en="key, modifiers" data-zh="键、修饰键">key, modifiers</span></div>
+            <div class="ledger-row"><span>t hello  world</span><span data-en="text is typed" data-zh="输入文字">text is typed</span><span data-en="the characters" data-zh="字符">the characters</span></div>
+            <div class="ledger-row"><span>v one\ntwo</span><span data-en="something is pasted" data-zh="粘贴内容">something is pasted</span><span data-en="the text, newlines escaped" data-zh="文本，换行转义">the text, newlines escaped</span></div>
+            <div class="ledger-row"><span>f 1</span><span data-en="focus arrives or leaves" data-zh="获得或失去焦点">focus arrives or leaves</span><span data-en="held or not" data-zh="是否持有">held or not</span></div>
+          </div>
+
+          <p class="tablet-p" data-en="For a moonsurf frame the same lines are read by one function, and the result is the events the frame's application consumes." data-zh="对 moonsurf 帧，同样的文本行由同一个函数读入，结果即其应用所消费的事件。">For a moonsurf frame the same lines are read by one function, and the result is the events the frame's application consumes.</p>
+          <div class="well">
+            <span class="well-tag">moonbit</span>
+            <pre data-lang="mbt">test "the lines the browser sends become events" {
+  let events = @surf.parse_surf_events("down 12 24\nmove 40 24\nkey Tab\n")
+  assert_eq(events.length(), 3)
 }</pre>
+          </div>
+          <div class="output"><em data-en="Yields" data-zh="实得">Yields</em><span>three events: a pointer down at 12,24, a move to 40,24, and Tab.</span></div>
+        </article>
+
+        <article class="tablet" id="step-5">
+          <span class="tablet-no">Step 05</span>
+          <h2 class="tablet-h" data-en="moonsurf at the door" data-zh="moonsurf 于门">moonsurf at the door</h2>
+          <p class="tablet-p" data-en="A moonsurf application hands its frame to a backend. Two backends here take it: one writes markup, one writes draw operations. A semantic node keeps its role, its label and its value on the way in." data-zh="moonsurf 应用把帧交给后端。此处两个后端可承接：一个写出标记，一个写出绘制指令。语义节点在途中保留其角色、标签与值。">A moonsurf application hands its frame to a backend. Two backends here take it: one writes markup, one writes draw operations. A semantic node keeps its role, its label and its value on the way in.</p>
+          <div class="well">
+            <span class="well-tag">moonbit</span>
+            <pre data-lang="mbt">test "one frame, two backends" {
+  let viewport = @spec.Viewport::new(320.0, 120.0, cols=20, rows=4)
+  let mark = @moonmath.Rect::new(
+    @moonmath.Vec2::new(Float::from_double(8.0), Float::from_double(8.0)),
+    @moonmath.Vec2::new(Float::from_double(160.0), Float::from_double(32.0)),
+  )
+  let frame = @spec.Frame::new(viewport, semantic=[
+    @spec.SemanticNode::new("title", @spec.Heading(2), mark, label="Panes"),
+  ])
+  assert_true(@surf.render_frame_html(frame).contains("&lt;h2 id=\"title\""))
+  let canvas = @surf.SurfCanvasBackend::new(viewport)
+  try! @spec.Backend::present(canvas, frame)
+  assert_true(canvas.last_ops().length() >= 1)
+}</pre>
+          </div>
+          <div class="output"><em data-en="Yields" data-zh="实得">Yields</em><span>markup holding &lt;h2 id="title"&gt;Panes&lt;/h2&gt;, and at least one canvas operation.</span></div>
+        </article>
+
+        <article class="tablet" id="step-6">
+          <span class="tablet-no">Step 06</span>
+          <h2 class="tablet-h" data-en="Where the seam shows" data-zh="接缝所在">Where the seam shows</h2>
+          <p class="tablet-p" data-en="The two media agree on geometry, text measurement and input. They do not agree on everything, and knowing which is which is most of using the library well." data-zh="两种媒介在几何、文字度量与输入上一致；并非处处一致，辨明何处不同，便已用好了大半。">The two media agree on geometry, text measurement and input. They do not agree on everything, and knowing which is which is most of using the library well.</p>
+          <div class="ledger" style="margin:1rem 0 0">
+            <div class="ledger-row ledger-head"><span data-en="Question" data-zh="问题">Question</span><span data-en="Answer" data-zh="答">Answer</span></div>
+            <div class="ledger-row" style="grid-template-columns:minmax(0,1.1fr) minmax(0,2fr)">
+              <span data-en="Which targets?" data-zh="哪些目标？">Which targets?</span>
+              <span style="font-family:var(--font-serif);font-size:1rem" data-en="JavaScript only. Both backends call the browser; there is nothing to compile for a target that has no page." data-zh="仅 JavaScript。两个后端都要调用浏览器，无页面之目标本无可编译之物。">JavaScript only. Both backends call the browser; there is nothing to compile for a target that has no page.</span>
+            </div>
+            <div class="ledger-row" style="grid-template-columns:minmax(0,1.1fr) minmax(0,2fr)">
+              <span data-en="One page, two surfaces?" data-zh="一页可两用？">One page, two surfaces?</span>
+              <span style="font-family:var(--font-serif);font-size:1rem" data-en="One surface per document. A canvas and an element surface in one document would share one measuring canvas, so put the second in an iframe, as this site does." data-zh="每文档一面。同一文档内画布与元素面会共用同一块度量画布，故第二个面应置于 iframe，一如本站。">One surface per document. A canvas and an element surface in one document would share one measuring canvas, so put the second in an iframe, as this site does.</span>
+            </div>
+            <div class="ledger-row" style="grid-template-columns:minmax(0,1.1fr) minmax(0,2fr)">
+              <span data-en="Reordering elements" data-zh="元素次序变动">Reordering elements</span>
+              <span style="font-family:var(--font-serif);font-size:1rem" data-en="Reuse is by position and kind. A list that turns over in place rebuilds the rows whose kind changed, which is cheaper than it sounds and more expensive than a canvas repaint." data-zh="复用依据位置与种类。就地翻转的列表会重建种类改变的行——比听上去便宜，也比画布重绘贵。">Reuse is by position and kind. A list that turns over in place rebuilds the rows whose kind changed, which is cheaper than it sounds and more expensive than a canvas repaint.</span>
+            </div>
+          </div>
         </article>
       </div>
     </div>
 
-    <footer class="gallery-footer">
-      <span>moonpane · Apache-2.0</span>
-      <div class="gallery-footer-links">
-        <a href="./" data-en="Exhibition" data-zh="双瓷展厅">Exhibition</a>
-        <a href="./api.html" data-en="Catalogue API" data-zh="器物图谱">Catalogue API</a>
-        <a href="https://mooncakes.io/docs/moonbitstack/moonpane">mooncakes.io</a>
+    <footer class="colophon">
+      <p class="colophon-note" data-en="Next: the complete catalogue, or the two vitrines running side by side." data-zh="接下来：完整器物图谱，或并排运行的双柜。">Next: the complete catalogue, or the two vitrines running side by side.</p>
+      <div class="colophon-links">
+        <a href="./" data-en="Vitrine" data-zh="展厅">Vitrine</a>
+        <a href="./api.html" data-en="Catalogue" data-zh="图谱">Catalogue</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonpane">mooncakes</a>
         <a href="https://github.com/moonbitstack/moonpane">GitHub</a>
       </div>
     </footer>

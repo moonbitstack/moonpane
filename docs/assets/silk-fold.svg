@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="200" viewBox="0 0 1400 200" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="lit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".22" stop-color="#fffdf8" stop-opacity=".62"/>
+      <stop offset=".62" stop-color="#fffaf0" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#f7ecd8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8d6a40" stop-opacity="0"/>
+      <stop offset=".28" stop-color="#8d6a40" stop-opacity=".16"/>
+      <stop offset=".68" stop-color="#9c774a" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#8d6a40" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7b5a34" stop-opacity="0"/>
+      <stop offset=".4" stop-color="#7b5a34" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#7b5a34" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <g>
+    <path d="M6 0C-8 62 26 128 4 200H44C64 128 34 62 46 0Z" fill="url(#shade)"/>
+    <path d="M70 0C58 64 92 132 72 200H108C126 132 96 64 108 0Z" fill="url(#lit)"/>
+    <path d="M148 0C134 60 168 130 150 200H182C200 130 172 60 184 0Z" fill="url(#shade)"/>
+    <path d="M232 0C218 66 252 134 232 200H264C284 134 256 66 268 0Z" fill="url(#lit)"/>
+    <path d="M320 0C308 62 340 130 322 200H352C370 130 344 62 354 0Z" fill="url(#deep)"/>
+    <path d="M404 0C392 64 424 132 406 200H440C458 132 432 64 442 0Z" fill="url(#lit)"/>
+    <path d="M492 0C480 62 512 130 494 200H524C542 130 516 62 526 0Z" fill="url(#shade)"/>
+    <path d="M590 0C578 66 610 134 592 200H626C644 134 618 66 628 0Z" fill="url(#lit)"/>
+    <path d="M690 0C678 62 710 130 692 200H722C740 130 714 62 724 0Z" fill="url(#deep)"/>
+    <path d="M782 0C770 64 802 132 784 200H818C836 132 810 64 820 0Z" fill="url(#lit)"/>
+    <path d="M876 0C864 62 896 130 878 200H908C926 130 900 62 910 0Z" fill="url(#shade)"/>
+    <path d="M966 0C954 66 986 134 968 200H1002C1020 134 994 66 1004 0Z" fill="url(#lit)"/>
+    <path d="M1062 0C1050 62 1082 130 1064 200H1094C1112 130 1086 62 1096 0Z" fill="url(#shade)"/>
+    <path d="M1156 0C1144 64 1176 132 1158 200H1192C1210 132 1184 64 1194 0Z" fill="url(#lit)"/>
+    <path d="M1252 0C1240 62 1272 130 1254 200H1284C1302 130 1276 62 1286 0Z" fill="url(#deep)"/>
+    <path d="M1340 0C1328 64 1360 132 1342 200H1376C1394 132 1368 64 1378 0Z" fill="url(#lit)"/>
+  </g>
+
+  <g fill="none" stroke-linecap="round">
+    <path d="M88 8C76 70 108 138 88 198" stroke="#fffefb" stroke-opacity=".5" stroke-width="1.1"/>
+    <path d="M250 4C236 68 268 136 250 198" stroke="#fffefb" stroke-opacity=".4" stroke-width="1"/>
+    <path d="M420 6C408 68 438 136 420 198" stroke="#fffefb" stroke-opacity=".45" stroke-width="1"/>
+    <path d="M606 8C594 70 626 138 606 198" stroke="#fffefb" stroke-opacity=".38" stroke-width="1"/>
+    <path d="M798 4C786 66 818 134 798 198" stroke="#fffefb" stroke-opacity=".42" stroke-width="1"/>
+    <path d="M982 6C970 68 1002 136 982 198" stroke="#fffefb" stroke-opacity=".36" stroke-width="1"/>
+    <path d="M1172 4C1160 66 1192 134 1172 198" stroke="#fffefb" stroke-opacity=".4" stroke-width="1"/>
+    <path d="M348 10C336 70 368 138 348 198" stroke="#7b5a34" stroke-opacity=".18" stroke-width="1.4"/>
+    <path d="M712 8C700 68 732 136 712 198" stroke="#7b5a34" stroke-opacity=".16" stroke-width="1.4"/>
+    <path d="M1096 6C1084 66 1116 134 1096 198" stroke="#7b5a34" stroke-opacity=".14" stroke-width="1.4"/>
+  </g>
+</svg>

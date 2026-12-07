@@ -183,26 +183,31 @@ pub struct SurfHtmlBackend {
 }
 
 ///|
+/// A markup backend for a viewport of this size.
 pub fn SurfHtmlBackend::new(vp : @spec.Viewport) -> SurfHtmlBackend {
   { vp, html: "", }
 }
 
 ///|
+/// The markup written by the last frame presented.
 pub fn SurfHtmlBackend::last_html(self : SurfHtmlBackend) -> String {
   self.html
 }
 
 ///|
+/// Which backend this is, for a frame that reports its host.
 pub impl @spec.Backend for SurfHtmlBackend with fn name(_self) {
   "moonpane/surf-html"
 }
 
 ///|
+/// The viewport frames are laid out against.
 pub impl @spec.Backend for SurfHtmlBackend with fn viewport(self) {
   self.vp
 }
 
 ///|
+/// Take the frame and write it out as markup.
 pub impl @spec.Backend for SurfHtmlBackend with fn present(self, frame) {
   self.html = render_frame_html(frame)
 }
@@ -238,26 +243,31 @@ pub struct SurfCanvasBackend {
 }
 
 ///|
+/// A backend that lowers a frame to draw operations.
 pub fn SurfCanvasBackend::new(vp : @spec.Viewport) -> SurfCanvasBackend {
   { vp, ops: [], }
 }
 
 ///|
+/// The operations lowered from the last frame presented.
 pub fn SurfCanvasBackend::last_ops(self : SurfCanvasBackend) -> Array[CanvasOp] {
   self.ops.copy()
 }
 
 ///|
+/// Which backend this is, for a frame that reports its host.
 pub impl @spec.Backend for SurfCanvasBackend with fn name(_self) {
   "moonpane/surf-canvas"
 }
 
 ///|
+/// The viewport frames are laid out against.
 pub impl @spec.Backend for SurfCanvasBackend with fn viewport(self) {
   self.vp
 }
 
 ///|
+/// Take the frame and lower it to the operations a 2D context runs.
 pub impl @spec.Backend for SurfCanvasBackend with fn present(self, frame) {
   let cmds = @lower.flatten(frame)
   let out : Array[CanvasOp] = []

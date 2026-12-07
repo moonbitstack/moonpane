@@ -79,16 +79,19 @@ pub fn Html::count(_self : Html) -> Int32 {
 }
 
 ///|
+/// How much room a string takes in this font, measured once for both surfaces.
 pub impl @back.Backend for Html with fn measure(_self, text, font) {
   @web.measure(text, font)
 }
 
 ///|
+/// The distance between the tops of two consecutive lines.
 pub impl @back.Backend for Html with fn line_height(_self, font) {
   @web.line_height(font)
 }
 
 ///|
+/// The longest prefix of a string that fits in this width.
 pub impl @back.Backend for Html with fn measure_prefix(_self, text, font, room) {
   @web.prefix(text, font, room)
 }
@@ -102,11 +105,13 @@ pub impl @back.Backend for Html with fn push_clip(_self, rect) {
 }
 
 ///|
+/// Undo the innermost clip.
 pub impl @back.Backend for Html with fn pop_clip(_self) {
   js_pop_clip()
 }
 
 ///|
+/// A rectangle as one div, with the four corner radii it asks for.
 pub impl @back.Backend for Html with fn fill_rect(_self, rect, corner, color) {
   js_rect(
     rect.min.x,
@@ -126,6 +131,7 @@ pub impl @back.Backend for Html with fn fill_rect(_self, rect, corner, color) {
 }
 
 ///|
+/// A rectangle outlined inside its own box.
 pub impl @back.Backend for Html with fn stroke_rect(_self, rect, corner, stroke) {
   js_rect(
     rect.min.x,
@@ -145,6 +151,7 @@ pub impl @back.Backend for Html with fn stroke_rect(_self, rect, corner, stroke)
 }
 
 ///|
+/// A circle as one div with a round border.
 pub impl @back.Backend for Html with fn fill_circle(
   _self,
   centre,
@@ -155,6 +162,7 @@ pub impl @back.Backend for Html with fn fill_circle(
 }
 
 ///|
+/// A circle outlined inside its own box.
 pub impl @back.Backend for Html with fn stroke_circle(
   _self,
   centre,
@@ -174,6 +182,7 @@ pub impl @back.Backend for Html with fn stroke_circle(
 }
 
 ///|
+/// A path as one svg laid over the page.
 pub impl @back.Backend for Html with fn stroke_path(
   _self,
   points,
@@ -200,6 +209,7 @@ pub impl @back.Backend for Html with fn stroke_path(
 }
 
 ///|
+/// A path filled as one svg polygon.
 pub impl @back.Backend for Html with fn fill_path(_self, points, color) {
   js_begin_path()
   for point in points {
@@ -209,6 +219,7 @@ pub impl @back.Backend for Html with fn fill_path(_self, points, color) {
 }
 
 ///|
+/// A line of text as one div the browser lays out itself.
 pub impl @back.Backend for Html with fn fill_text(_self, at, text, font, color) {
   js_text(
     at.x,

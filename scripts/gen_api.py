@@ -16,6 +16,11 @@ DECL_SRC = re.compile(
     r"^pub(?:\([a-z]+\))?\s+(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type)\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)"
 )
 SKIP_IMPL = re.compile(r"::(equal|not_equal|output|to_string|to_repr|hash|hash_combine|compare)\(")
+# A trait method gains its doc from the line above the `impl`, while the
+# interface file calls it `Type::method`.
+IMPL_SRC = re.compile(
+    r"^pub\s+impl(?:\[[^\]]*\])?\s+.+?\bfor\s+([A-Za-z_]\w*)\s+with\s+fn\s+([A-Za-z_]\w*)"
+)
 
 
 def read_meta():
@@ -44,6 +49,12 @@ def collect_docs(folder: pathlib.Path):
             m = DECL_SRC.match(s)
             if m and pending:
                 docs[m.group(1)] = " ".join(p for p in pending if p and not p.startswith("```"))
+            else:
+                impl = IMPL_SRC.match(s)
+                if impl and pending:
+                    docs[f"{impl.group(1)}::{impl.group(2)}"] = " ".join(
+                        p for p in pending if p and not p.startswith("```")
+                    )
             pending = []
     return docs
 
@@ -61,7 +72,7 @@ def parse_mbti(mbti_path: pathlib.Path):
             continue
         if not line.startswith("pub"):
             continue
-        if SKIP_IMPL.search(line):
+        if SKIP_IMPL.search(line) or line.startswith("pub impl"):
             continue
         name_m = re.search(
             r"^pub(?:\([a-z]+\))?\s+(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type|impl(?:\[[^\]]*\])?)\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)",
@@ -91,7 +102,7 @@ def main():
 
     total_items = sum(len(e) for _, _, e, _ in packages)
     nav_html = "\n        ".join(
-        f'<a href="#{slug}">{html.escape(pkg_name.split("moonbitstack/")[-1])} <small>({len(entries)})</small></a>'
+        f'<a href="#{slug}">{html.escape(pkg_name.split("moonbitstack/")[-1])} <b>({len(entries)})</b></a>'
         for pkg_name, slug, entries, _ in packages
     )
 
@@ -108,8 +119,8 @@ def main():
                 f"          </div>"
             )
         sec_parts.append(
-            f'        <section class="atelier-card" data-pkg="{html.escape(pkg_name)}" id="{slug}">\n'
-            f'          <div class="vitrine-head"><h2 style="margin:0;font-size:1.15rem">{html.escape(pkg_name)}</h2><span class="vitrine-pill">{len(entries)} items</span></div>\n'
+            f'        <section class="cabinet" data-pkg="{html.escape(pkg_name)}" id="{slug}">\n'
+            f'          <div class="cabinet-head"><h2>{html.escape(pkg_name)}</h2><span class="chip">{len(entries)} items</span></div>\n'
             + "\n".join(rows)
             + "\n        </section>"
         )

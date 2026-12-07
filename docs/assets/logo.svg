@@ -1,25 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="moonpane">
-  <title>moonpane</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="mark-title">
+  <title id="mark-title">moonpane</title>
   <defs>
-    <linearGradient id="pane-fold-a" x1="0.15" y1="0" x2="0.85" y2="1">
-      <stop offset="0%" stop-color="#fffdf9"/>
-      <stop offset="48%" stop-color="#efe3cf"/>
-      <stop offset="100%" stop-color="#b59670"/>
+    <linearGradient id="body" x1=".08" y1="0" x2=".7" y2="1">
+      <stop offset="0" stop-color="#fffefc"/>
+      <stop offset=".34" stop-color="#fbf0da"/>
+      <stop offset=".66" stop-color="#e6ca97"/>
+      <stop offset="1" stop-color="#bf9259"/>
     </linearGradient>
-    <linearGradient id="pane-fold-b" x1="0.85" y1="0.05" x2="0.15" y2="0.95">
-      <stop offset="0%" stop-color="#f7eedf"/>
-      <stop offset="55%" stop-color="#d5bc99"/>
-      <stop offset="100%" stop-color="#8c6d49"/>
+    <linearGradient id="foundation" x1="0" y1="0" x2=".2" y2="1">
+      <stop offset="0" stop-color="#8e6b3e" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#8e6b3e" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#8e6b3e" stop-opacity=".3"/>
     </linearGradient>
-    <radialGradient id="pane-glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0%" stop-color="#e5aa5d"/>
-      <stop offset="100%" stop-color="#b87b33"/>
+    <linearGradient id="thread" x1="0" y1="0" x2="1" y2=".4">
+      <stop offset="0" stop-color="#f6e6c9" stop-opacity=".95"/>
+      <stop offset=".55" stop-color="#eed7ae" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#e3c393" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="halo" cx=".34" cy=".5" r=".52">
+      <stop offset="0" stop-color="#eec489" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#eec489" stop-opacity="0"/>
     </radialGradient>
+    <mask id="lune">
+      <rect width="64" height="64" fill="#000"/>
+      <circle cx="28.5" cy="33" r="20.5" fill="#fff"/>
+      <circle cx="38.5" cy="30" r="17.6" fill="#000"/>
+    </mask>
+    <filter id="cast" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.4"/>
+    </filter>
   </defs>
-  <!-- Left flowing Blanc de Chine silk-drapery fold (HTML DOM surface) -->
-  <path d="M58 10 C28 18 14 48 22 79 C28 101 46 115 66 118 C52 105 45 86 48 64 C51 42 63 25 76 14 C70 11 64 10 58 10 Z" fill="url(#pane-fold-a)" stroke="#9c7e5a" stroke-width="1.4"/>
-  <!-- Right counter-flowing translucent porcelain ribbon (Canvas2D surface) -->
-  <path d="M70 118 C100 110 114 80 106 49 C100 27 82 13 62 10 C76 23 83 42 80 64 C77 86 65 103 52 114 C58 117 64 118 70 118 Z" fill="url(#pane-fold-b)" stroke="#8b6d4a" stroke-width="1.4"/>
-  <!-- Inner warm amber subsurface kiln pearl -->
-  <circle cx="64" cy="64" r="7.5" fill="url(#pane-glow)"/>
+  <ellipse cx="31" cy="50" rx="19" ry="6.5" fill="#a07c4b" opacity=".18" filter="url(#cast)"/>
+  <ellipse cx="25" cy="33" rx="24" ry="24" fill="url(#halo)"/>
+  <g mask="url(#lune)">
+    <rect width="64" height="64" fill="url(#body)"/>
+    <rect width="64" height="64" fill="url(#foundation)"/>
+  </g>
+  <g mask="url(#lune)" fill="none">
+    <circle cx="28.5" cy="33" r="20.2" stroke="#fffefb" stroke-width=".9" opacity=".75"/>
+    <circle cx="38.5" cy="30" r="17.6" stroke="#8f6a3a" stroke-width=".9" opacity=".26"/>
+  </g>
+  <path d="M43.6 46.8C48 51 54 52 60 49" fill="none" stroke="url(#thread)" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M43.4 47.7C47 53 52 56 58 55" fill="none" stroke="url(#thread)" stroke-width=".6" stroke-linecap="round" opacity=".8"/>
+  <path d="M33.6 13.2C39 7 48 5 57 7" fill="none" stroke="url(#thread)" stroke-width=".7" stroke-linecap="round" opacity=".75"/>
 </svg>
