@@ -1,0 +1,84 @@
+/* Dehua Blanc de Chine: Translucent Ivory Porcelain & Silk Folds */
+:root {
+  --bg: #faf7f2;
+  --surface: #fffdf9;
+  --surface-glow: #f3ece0;
+  --ink: #342f2a;
+  --muted: #7b7166;
+  --line: #e9dfd1;
+  --accent: #a68d70;
+  --accent-ink: #ffffff;
+}
+
+:root[data-resolved-theme="dark"] {
+  --bg: #181614;
+  --surface: #221f1c;
+  --surface-glow: #2a2622;
+  --ink: #f4efe8;
+  --muted: #b0a599;
+  --line: #3a342e;
+  --accent: #d7c3aa;
+  --accent-ink: #181614;
+}
+
+* { box-sizing: border-box; }
+html, button, input, textarea, select { font-variant-ligatures: no-contextual; }
+html, body {
+  margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+  font-family: "Inter", "PingFang SC", system-ui, sans-serif;
+  line-height: 1.7; overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+}
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 88px; }
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 14px 20px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line);
+  box-shadow: 0 12px 32px rgba(140, 120, 96, 0.08);
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; font-weight: 600; }
+.brand img { width: 32px; height: 32px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  border: 1px solid var(--line); background: var(--surface-glow); color: var(--ink);
+  border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer;
+}
+.pill[aria-pressed="true"], .pill.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.gallery-hero {
+  margin-top: 34px; padding: 48px 34px; border-radius: 32px; text-align: center;
+  background: linear-gradient(160deg, var(--surface) 0%, var(--surface-glow) 100%);
+  border: 1px solid var(--line);
+  box-shadow: 0 28px 60px rgba(130, 110, 88, 0.12), inset 0 2px 12px rgba(255, 255, 255, 0.65);
+}
+.gallery-hero h1 { margin: 14px 0 10px; font-size: clamp(32px, 4.5vw, 48px); font-weight: 500; letter-spacing: 0.03em; }
+.gallery-hero p { max-width: 640px; margin: 0 auto 20px; color: var(--muted); }
+.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.stat { padding: 7px 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; }
+
+.parity-card {
+  margin-top: 28px; padding: 26px; border-radius: 26px; background: var(--surface);
+  border: 1px solid var(--line); box-shadow: 0 18px 42px rgba(130, 110, 88, 0.08);
+}
+.parity-preview {
+  margin-top: 16px; padding: 22px; border-radius: 18px; background: var(--surface-glow);
+  border: 1px solid var(--line); min-height: 84px;
+}
+
+.api-card {
+  margin-top: 28px; padding: 26px; border-radius: 26px; background: var(--surface);
+  border: 1px solid var(--line);
+}
+.api-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.api-search { flex: 1 1 220px; min-width: 0; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.api-list { display: grid; gap: 8px; }
+.api-item { min-width: 0; padding: 10px 14px; border-radius: 12px; background: var(--surface-glow); font-size: 13px; }
+.api-kind { font-weight: 700; color: var(--accent); margin-right: 8px; }
+pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }

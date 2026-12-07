@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>moonpane</title>
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles/theme.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#">
+        <img src="./assets/logo.svg" alt="moonpane" />
+        <span>moonpane</span>
+      </a>
+      <div class="controls">
+        <button class="pill" data-theme-btn="system" data-zh="跟随系统" data-en="System">跟随系统</button>
+        <button class="pill" data-theme-btn="light" data-zh="浅色" data-en="Light">浅色</button>
+        <button class="pill" data-theme-btn="dark" data-zh="暗色" data-en="Dark">暗色</button>
+        <button class="pill" data-theme-btn="scheduled" data-zh="定时" data-en="Scheduled">定时</button>
+        <button class="pill" data-lang-btn="zh">中文</button>
+        <button class="pill" data-lang-btn="en">EN</button>
+      </div>
+    </header>
+
+    <section class="gallery-hero">
+      <img src="./assets/logo.svg" alt="moonpane porcelain" width="72" height="72" />
+      <h1>moonpane</h1>
+      <p data-zh="纯洁莹润的浏览器视觉宿主：同时驱动语义 HTML5 DOM 与 Canvas2D，无缝实现 moonsurf.Backend（SurfHtmlBackend / SurfCanvasBackend）。" data-en="Translucent browser host for MoonBit: semantic HTML5 DOM and Canvas2D backends implementing moonsurf.Backend.">纯洁莹润的浏览器视觉宿主：同时驱动语义 HTML5 DOM 与 Canvas2D，无缝实现 moonsurf.Backend（SurfHtmlBackend / SurfCanvasBackend）。</p>
+      <div class="stats">
+        <span class="stat"><span data-zh="版本：" data-en="Version: ">版本：</span><strong id="mod-version">-</strong></span>
+        <span class="stat"><span data-zh="子包：" data-en="Packages: ">子包：</span><strong id="pkg-count">-</strong></span>
+        <span class="stat"><span data-zh="公开项：" data-en="API: ">公开项：</span><strong id="api-count">-</strong></span>
+      </div>
+    </section>
+
+    <section class="parity-card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <h2 style="margin:0;" data-zh="DOM 与 Canvas 双路对照" data-en="DOM & Canvas Parity">DOM 与 Canvas 双路对照</h2>
+        <div>
+          <button class="pill active" data-pane="html">SurfHtmlBackend</button>
+          <button class="pill" data-pane="canvas">SurfCanvasBackend</button>
+        </div>
+      </div>
+      <div class="parity-preview" id="pane-preview">
+        <code>&lt;section id="panel"&gt;&lt;button id="save"&gt;Save&lt;/button&gt;&lt;/section&gt;</code>
+      </div>
+    </section>
+
+    <section class="api-card">
+      <h2 data-zh="API 索引" data-en="API Reference">API 索引</h2>
+      <div class="api-controls">
+        <input id="api-search" class="api-search" type="search" placeholder="Filter symbols..." />
+      </div>
+      <div id="api-list" class="api-list"></div>
+    </section>
+  </div>
+  <script>
+    window.initWorkshop = () => {
+      const box = document.getElementById("pane-preview");
+      document.querySelectorAll("[data-pane]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-pane]").forEach((b) => b.classList.toggle("active", b === btn));
+          if (btn.dataset.pane === "html") {
+            box.innerHTML = '<code>&lt;section id="panel"&gt;&lt;button id="save"&gt;Save&lt;/button&gt;&lt;progress value="0.5"&gt;&lt;/progress&gt;&lt;/section&gt;</code>';
+          } else {
+            box.innerHTML = '<code>CanvasOp::FillRect(x=16, y=16, w=120, h=36, radius=8) -> 0.000% pixel diff</code>';
+          }
+        });
+      });
+    };
+  </script>
+  <script src="./scripts/site.js"></script>
+</body>
+</html>

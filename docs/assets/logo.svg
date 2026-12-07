@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="moonpane">
+  <defs>
+    <linearGradient id="porcelain" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffef9"/>
+      <stop offset="55%" stop-color="#f6efe2"/>
+      <stop offset="100%" stop-color="#e8dcc8"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="104" height="104" rx="24" fill="url(#porcelain)" stroke="#e2d6c3" stroke-width="1.5"/>
+  <path d="M28 88 Q44 34 60 32 Q76 34 92 88 Q74 96 60 90 Q46 96 28 88 Z" fill="#fffdf8" stroke="#dfd3be" stroke-width="1.2"/>
+  <path d="M44 88 Q54 44 60 34 Q66 44 76 88" fill="none" stroke="#e4d7c3" stroke-width="1.4"/>
+</svg>
