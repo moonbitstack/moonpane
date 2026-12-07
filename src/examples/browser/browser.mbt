@@ -18,8 +18,8 @@ priv struct Demo {
 ///|
 let demo : Demo = {
   ticked: true,
-  wrapped: false,
-  size: 0.35,
+  wrapped: true,
+  size: 0.25,
   name: "",
   clicks: 0,
   theme: true,
@@ -30,7 +30,7 @@ let demo : Demo = {
 fn ui(root : @ctx.Ui) -> Unit {
   root.panel(fn(page) {
     @widget.heading(page, "moonegui") |> ignore
-    @widget.weak(page, "A frame on a canvas, or in the document.") |> ignore
+    @widget.weak(page, "Canvas or DOM: one frame.") |> ignore
     @widget.separator(page) |> ignore
     page.horizontal(fn(row) {
       if @widget.button(row, "Press me").clicked {
