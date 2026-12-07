@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="moonpane" width="84" height="66" />
+<img src="docs/assets/logo.svg" alt="moonpane" width="86" height="66" />
 
 # moonpane
 

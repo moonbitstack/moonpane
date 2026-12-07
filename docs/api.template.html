@@ -15,12 +15,23 @@
   <header class="cap">
     <div class="cap-in">
       <a class="mark" href="./" aria-label="moonpane home">
-        <svg viewBox="14 15 38 30" aria-hidden="true">
-          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M42.4 17.2 L21.8 17.2 C19.6 17.2 18 18.8 18 21 L18 33.6" stroke="#cf8f42" stroke-width="3.4" opacity=".7"/>
-            <path d="M42.4 17.2 L21.8 17.2 C19.6 17.2 18 18.8 18 21 L18 33.6" stroke="currentColor" stroke-width="1.5"/>
-            <rect x="21.6" y="23.4" width="26.6" height="17.8" rx="3.2" stroke="currentColor" stroke-width="1.9"/>
+        <svg viewBox="14.8 17.2 35.8 27.5" aria-hidden="true">
+          <defs>
+            <linearGradient id="mark-light" x1=".05" y1="0" x2=".95" y2="1">
+              <stop offset="0" stop-color="#ffe7bb"/>
+              <stop offset=".55" stop-color="#f2c98b"/>
+              <stop offset="1" stop-color="#d7964a"/>
+            </linearGradient>
+            <mask id="mark-behind">
+              <rect x="14.8" y="17.2" width="35.8" height="27.5" fill="#fff"/>
+              <rect x="20.4" y="22.2" width="28.6" height="19.8" rx="3.4" transform="rotate(-12 34.9 32.3)" fill="#000"/>
+            </mask>
+          </defs>
+          <g mask="url(#mark-behind)">
+            <rect x="16.9" y="19.9" width="26.6" height="17.8" rx="3.2" transform="rotate(-7 30.2 28.8)" fill="url(#mark-light)"/>
+            <rect x="16.9" y="19.9" width="26.6" height="17.8" rx="3.2" transform="rotate(-7 30.2 28.8)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
           </g>
+          <rect x="21.6" y="23.4" width="26.6" height="17.8" rx="3.2" transform="rotate(-12 34.9 32.3)" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
         </svg>
       </a>
       <span class="wordmark">moonpane</span>
