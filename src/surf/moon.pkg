@@ -1,0 +1,11 @@
+supported_targets = "js"
+
+import {
+  "moonbitstack/moonsurf/spec",
+  "moonbitstack/moonsurf/lower",
+  "moonbitstack/moonrgba",
+}
+
+import {
+  "moonbitstack/moonmath",
+} for "test"

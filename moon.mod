@@ -41,6 +41,9 @@ preferred_target = "js"
 
 import {
   "moonbitstack/moonegui@0.2.3",
+  "moonbitstack/moonsurf@0.0.1",
+  "moonbitstack/moonrgba@0.2.2",
+  "moonbitstack/moonmath@0.3.0",
 }
 
 source = "src"

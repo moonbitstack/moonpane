@@ -21,6 +21,7 @@ that rather than shipping a stub for a target it cannot draw on.
 | `web` | What both backends share: the surface, its size and pixel ratio, the text metrics, and the input coming the other way |
 | `canvas` | A frame painted on a 2D context: rectangles, circles, paths and rows of text |
 | `html` | The same frame as elements in the document: a `div` per shape, an `svg` per path, a row of text per row |
+| `surf` | `@moonsurf.Backend` adapters (`SurfHtmlBackend`, `SurfCanvasBackend`) and `parse_surf_events` |
 
 ## Install
 

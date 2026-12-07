@@ -27,3 +27,4 @@ surface.clear(context.style().background)
 - `moonbitstack/moonpane/web`: shared browser surface, DPI, text metrics, and input events.
 - `moonbitstack/moonpane/canvas`: 2D canvas renderer.
 - `moonbitstack/moonpane/html`: DOM renderer (`div` / `svg` / selectable text rows).
+- `moonbitstack/moonpane/surf`: `moonsurf` adapters (`SurfHtmlBackend`, `SurfCanvasBackend`, `parse_surf_events`).

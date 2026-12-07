@@ -1,0 +1,43 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonpane/surf"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonsurf/spec",
+}
+
+// Values
+pub fn parse_surf_events(String) -> Array[@spec.Event]
+
+pub fn render_frame_html(@spec.Frame) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum CanvasOp {
+  FillRect(x~ : Double, y~ : Double, w~ : Double, h~ : Double, color~ : String)
+  StrokeRect(x~ : Double, y~ : Double, w~ : Double, h~ : Double, width~ : Double, color~ : String)
+  FillCircle(cx~ : Double, cy~ : Double, r~ : Double, color~ : String)
+  DrawText(x~ : Double, y~ : Double, text~ : String, size~ : Double, color~ : String)
+}
+
+pub struct SurfCanvasBackend {
+  vp : @spec.Viewport
+  mut ops : Array[CanvasOp]
+}
+pub fn SurfCanvasBackend::last_ops(Self) -> Array[CanvasOp]
+pub fn SurfCanvasBackend::new(@spec.Viewport) -> Self
+pub impl @spec.Backend for SurfCanvasBackend
+
+pub struct SurfHtmlBackend {
+  vp : @spec.Viewport
+  mut html : String
+}
+pub fn SurfHtmlBackend::last_html(Self) -> String
+pub fn SurfHtmlBackend::new(@spec.Viewport) -> Self
+pub impl @spec.Backend for SurfHtmlBackend
+
+// Type aliases
+
+// Traits
