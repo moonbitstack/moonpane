@@ -199,9 +199,9 @@ html:not(.at-top) .cap::after { opacity: 1; }
   gap: 0.85rem;
 }
 
-.seal { display: block; width: 30px; height: 30px; flex: none; }
-.seal img { display: block; width: 100%; height: 100%; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.seal:hover img { transform: rotate(-4deg); }
+.mark { display: block; width: 19.6px; height: 29.4px; flex: none; }
+.mark svg { display: block; width: 100%; height: 100%; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.mark:hover svg { transform: rotate(-3deg); }
 
 .wordmark {
   font-family: var(--font-serif);
@@ -963,6 +963,7 @@ html[data-lang="zh"] .kicker { letter-spacing: 0.2em; }
 @media (width <= 1000px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; padding-top: 2.6rem; }
   .vessel { margin: 0.4rem auto 0; max-width: 26rem; width: 100%; order: -1; }
+  .vessel svg { width: 100%; }
   .vessel figcaption { display: none; }
   .plate-head { grid-template-columns: 3.2rem minmax(0, 1fr); gap: 1.2rem; }
   .plate-note { grid-column: 2 / -1; margin-top: 0.7rem; }
