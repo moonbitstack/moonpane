@@ -1,13 +1,7 @@
-// The H5 backend: a frame's shapes as elements in the document.
-//
-// The same interface, drawn without a canvas: what the page gets in return is
-// selectable text, zoom, and elements other tools can see.
 import {
-  "moonbitstack/moonegui/back",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonrgba",
+  "moonbitstack/moonsurf/spec",
+  "moonbitstack/moonsurf/lower",
   "moonbitstack/moonpane/web",
-  "moonbitstack/moonegui/emath",
-  "moonbitstack/moonegui/input",
-  "moonbitstack/moonegui/paint",
 }
-
-supported_targets = "js"

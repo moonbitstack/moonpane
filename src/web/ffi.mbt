@@ -146,6 +146,14 @@ extern "js" fn js_listen() -> Unit =
   #|   };
   #|   s.onBlur = () => { s.focused = false; push("f 0"); };
   #|   s.onFocus = () => { s.focused = true; push("f 1"); };
+  #|   s.onCompUpdate = (e) => {
+  #|     const data = e.data || "";
+  #|     push("p 0 " + data.length + " " + escape(data));
+  #|   };
+  #|   s.onCompEnd = (e) => {
+  #|     const data = e.data || "";
+  #|     if (data) push("c " + escape(data));
+  #|   };
   #|   el.addEventListener("pointermove", s.onMove);
   #|   el.addEventListener("pointerdown", s.onDown);
   #|   el.addEventListener("pointerup", s.onUp);
@@ -155,6 +163,8 @@ extern "js" fn js_listen() -> Unit =
   #|   el.addEventListener("paste", s.onPaste);
   #|   el.addEventListener("blur", s.onBlur);
   #|   el.addEventListener("focus", s.onFocus);
+  #|   el.addEventListener("compositionupdate", s.onCompUpdate);
+  #|   el.addEventListener("compositionend", s.onCompEnd);
   #| }
 
 ///|
@@ -172,6 +182,8 @@ extern "js" fn js_unlisten() -> Unit =
   #|   el.removeEventListener("paste", s.onPaste);
   #|   el.removeEventListener("blur", s.onBlur);
   #|   el.removeEventListener("focus", s.onFocus);
+  #|   el.removeEventListener("compositionupdate", s.onCompUpdate);
+  #|   el.removeEventListener("compositionend", s.onCompEnd);
   #|   s.onMove = null;
   #| }
 

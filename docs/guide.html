@@ -106,15 +106,20 @@
             <span class="pool-tag">moonbit</span>
             <pre data-lang="mbt">fn mount_canvas() -> Unit {
   let surface : @canvas.Canvas = @canvas.Canvas::new(id="pane")
-  let context = @ctx.Ctx::new(surface)
   surface.listen()
-  let out = context.run(surface.raw(0.0, 0.016), fn(ui) {
-    @widget.heading(ui, "moonpane") |> ignore
-    @widget.separator(ui) |> ignore
-    @widget.label(ui, "one frame, painted once") |> ignore
-  })
-  surface.clear(context.style().background)
-  @back.play(out.shapes, surface)
+  let vp = @web.viewport()
+  let frame = @spec.Frame::new(vp, semantic=[
+    @spec.SemanticNode::new(
+      "title",
+      @spec.Heading(1),
+      @moonmath.Rect::new(
+        @moonmath.Vec2::new(16.0, 16.0),
+        @moonmath.Vec2::new(240.0, 48.0),
+      ),
+      label="moonpane",
+    ),
+  ])
+  try { @spec.Backend::present(surface, frame) } catch { _ => () }
 }</pre>
           </div>
           <p class="chapter-p" data-en="In a real page the four moves repeat inside requestAnimationFrame, with the time and the interval read from @web.now() each frame." data-zh="在真实页面里，这四步置于 requestAnimationFrame 中循环，时间与间隔每帧取自 @web.now()。">In a real page the four moves repeat inside <code>requestAnimationFrame</code>, with the time and the interval read from <code>@web.now()</code> each frame.</p>
@@ -128,16 +133,20 @@
             <span class="pool-tag">moonbit</span>
             <pre data-lang="mbt">fn mount_elements() -> Unit {
   let surface : @html.Html = @html.Html::new(id="pane")
-  let context = @ctx.Ctx::new(surface)
   surface.listen()
-  let out = context.run(surface.raw(0.0, 0.016), fn(ui) {
-    @widget.heading(ui, "moonpane") |> ignore
-    @widget.separator(ui) |> ignore
-    @widget.label(ui, "one frame, built once") |> ignore
-  })
-  surface.begin(context.style().background)
-  @back.play(out.shapes, surface)
-  surface.end()
+  let vp = @web.viewport()
+  let frame = @spec.Frame::new(vp, semantic=[
+    @spec.SemanticNode::new(
+      "title",
+      @spec.Heading(1),
+      @moonmath.Rect::new(
+        @moonmath.Vec2::new(16.0, 16.0),
+        @moonmath.Vec2::new(240.0, 48.0),
+      ),
+      label="moonpane",
+    ),
+  ])
+  try { @spec.Backend::present(surface, frame) } catch { _ => () }
 }</pre>
           </div>
           <p class="chapter-p" data-en="Text is measured once, in a canvas kept aside for the purpose, so a page laid out for one surface is laid out identically for the other." data-zh="文字只量一次，量在一面专设的隐形画布上，故为一面排好的版面，在另一面上分毫不差。">Text is measured once, in a canvas kept aside for the purpose, so a page laid out for one surface is laid out identically for the other.</p>

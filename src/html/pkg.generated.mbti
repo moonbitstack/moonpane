@@ -2,10 +2,9 @@
 package "moonbitstack/moonpane/html"
 
 import {
-  "moonbitstack/moonegui/back",
-  "moonbitstack/moonegui/emath",
-  "moonbitstack/moonegui/input",
-  "moonbitstack/moonegui/paint",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonrgba",
+  "moonbitstack/moonsurf/spec",
 }
 
 // Values
@@ -16,28 +15,33 @@ import {
 pub struct Html {
   id : String
 }
-pub fn Html::begin(Self, @paint.Color) -> Unit
+pub fn Html::begin(Self, @moonrgba.Color) -> Unit
 pub fn Html::count(Self) -> Int32
 pub fn Html::end(Self) -> Unit
-pub fn Html::fill_circle(Self, @emath.Vec2, Double, @paint.Color) -> Unit
-pub fn Html::fill_path(Self, Array[@emath.Vec2], @paint.Color) -> Unit
-pub fn Html::fill_rect(Self, @emath.Rect, @paint.Corner, @paint.Color) -> Unit
-pub fn Html::fill_text(Self, @emath.Vec2, String, @paint.FontId, @paint.Color) -> Unit
+pub fn Html::fill_circle(Self, Double, Double, Double, @moonrgba.Color) -> Unit
+pub fn Html::fill_path(Self, Array[@moonmath.Vec2], @moonrgba.Color) -> Unit
+pub fn Html::fill_rect(Self, @moonmath.Rect, @moonrgba.Color, radius? : Double) -> Unit
+pub fn Html::fill_text(Self, Double, Double, String, Double, @moonrgba.Color, mono? : Bool) -> Unit
 pub fn Html::id(Self) -> String
-pub fn Html::line_height(Self, @paint.FontId) -> Double
+pub fn Html::line_height(Self, Double) -> Double
 pub fn Html::listen(Self) -> Unit
-pub fn Html::measure(Self, String, @paint.FontId) -> @emath.Vec2
-pub fn Html::measure_prefix(Self, String, @paint.FontId, Double) -> Int32
+pub fn Html::measure(Self, String, Double, mono? : Bool) -> @moonmath.Vec2
+pub fn Html::measure_prefix(Self, String, Double, Double, mono? : Bool) -> Int32
+pub fn Html::name(Self) -> String
 pub fn Html::new(id? : String) -> Self
+pub fn Html::play(Self, Array[@spec.DrawCmd]) -> Unit
 pub fn Html::pop_clip(Self) -> Unit
-pub fn Html::push_clip(Self, @emath.Rect) -> Unit
-pub fn Html::raw(Self, Double, Double) -> @input.Raw
-pub fn Html::size(Self) -> @emath.Rect
-pub fn Html::stroke_circle(Self, @emath.Vec2, Double, @paint.Stroke) -> Unit
-pub fn Html::stroke_path(Self, Array[@emath.Vec2], Bool, @paint.Stroke) -> Unit
-pub fn Html::stroke_rect(Self, @emath.Rect, @paint.Corner, @paint.Stroke) -> Unit
+pub fn Html::present(Self, @spec.Frame) -> Unit raise @spec.Refused
+pub fn Html::push_clip(Self, @moonmath.Rect) -> Unit
+pub fn Html::raw(Self, Double, Double, theme? : @spec.ThemeMode) -> @spec.RawInput
+pub fn Html::size(Self) -> @moonmath.Rect
+pub fn Html::stroke_circle(Self, Double, Double, Double, Double, @moonrgba.Color) -> Unit
+pub fn Html::stroke_path(Self, Array[@moonmath.Vec2], Bool, Double, @moonrgba.Color) -> Unit
+pub fn Html::stroke_rect(Self, @moonmath.Rect, Double, @moonrgba.Color, radius? : Double) -> Unit
+pub fn Html::surface_handle(Self) -> @spec.SurfaceHandle
 pub fn Html::unlisten(Self) -> Unit
-pub impl @back.Backend for Html
+pub fn Html::viewport(Self) -> @spec.Viewport
+pub impl @spec.Backend for Html
 
 // Type aliases
 

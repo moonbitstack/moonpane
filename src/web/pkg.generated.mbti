@@ -2,33 +2,34 @@
 package "moonbitstack/moonpane/web"
 
 import {
-  "moonbitstack/moonegui/emath",
-  "moonbitstack/moonegui/input",
-  "moonbitstack/moonegui/paint",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonsurf/spec",
 }
 
 // Values
 pub fn attach(String) -> Unit
 
-pub fn line_height(@paint.FontId) -> Double
+pub fn focused() -> Bool
+
+pub fn line_height(Double) -> Double
 
 pub fn listen() -> Unit
 
-pub fn measure(String, @paint.FontId) -> @emath.Vec2
-
-pub fn mono(@paint.FontId) -> Int32
+pub fn measure(String, Double, mono? : Bool) -> @moonmath.Vec2
 
 pub fn now() -> Double
 
 pub fn pixels() -> Double
 
-pub fn prefix(String, @paint.FontId, Double) -> Int32
+pub fn prefix(String, Double, Double, mono? : Bool) -> Int32
 
-pub fn raw(Double, Double) -> @input.Raw
+pub fn raw(Double, Double, theme? : @spec.ThemeMode) -> @spec.RawInput
 
-pub fn size() -> @emath.Rect
+pub fn size() -> @moonmath.Rect
 
 pub fn unlisten() -> Unit
+
+pub fn viewport(theme? : @spec.ThemeMode) -> @spec.Viewport
 
 // Errors
 

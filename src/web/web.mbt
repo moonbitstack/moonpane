@@ -4,19 +4,20 @@
 ///|
 /// What every browser backend needs before it can draw anything: the surface's
 /// size, the text metrics, and the input coming the other way.
-///
-/// Two backends draw a frame in a browser — one onto a canvas, one into the
-/// document — and neither of them differs in how a string is measured or how a
-/// key press arrives. Everything they share is here, so that a page drawn one
-/// way and the same page drawn the other lay out identically.
 pub fn attach(id : String) -> Unit {
   js_attach(id)
 }
 
 ///|
 /// How large the surface is, in the units a frame is laid out in.
-pub fn size() -> @emath.Rect {
-  @emath.Rect::of({ x: 0, y: 0, }, { x: js_width(), y: js_height(), })
+pub fn size() -> @moonmath.Rect {
+  @moonmath.Rect::new(
+    @moonmath.Vec2::new(0.0, 0.0),
+    @moonmath.Vec2::new(
+      Float::from_double(js_width()),
+      Float::from_double(js_height()),
+    ),
+  )
 }
 
 ///|
@@ -32,6 +33,28 @@ pub fn now() -> Double {
 }
 
 ///|
+/// Whether the attached element currently holds keyboard focus.
+pub fn focused() -> Bool {
+  js_focused()
+}
+
+///|
+/// Current browser surface viewport described for `@spec.App`.
+pub fn viewport(theme~ : @spec.ThemeMode = Dark) -> @spec.Viewport {
+  let w = js_width()
+  let h = js_height()
+  @spec.Viewport::new(
+    w,
+    h,
+    dpr=js_dpr(),
+    cols=(w / 8.0).to_int(),
+    rows=(h / 16.0).to_int(),
+    theme~,
+    focused=js_focused(),
+  )
+}
+
+///|
 /// Start listening for input on the surface.
 pub fn listen() -> Unit {
   js_listen()
@@ -44,43 +67,52 @@ pub fn unlisten() -> Unit {
 }
 
 ///|
-/// Everything that happened since the last frame.
-pub fn raw(time : Double, dt : Double) -> @input.Raw {
-  let events : Array[@input.Event] = []
+/// Everything that happened since the last frame, as a `@spec.RawInput`.
+pub fn raw(
+  time : Double,
+  dt : Double,
+  theme~ : @spec.ThemeMode = Dark,
+) -> @spec.RawInput {
+  let events : Array[@spec.Event] = []
   for line in lines(js_events()) {
     match event_of(line) {
       Some(event) => events.push(event)
       None => ()
     }
   }
-  { screen: size(), events, time, dt, focused: js_focused(), }
+  @spec.RawInput::new(viewport(theme~), now=time, dt~, events~)
 }
 
 ///|
-/// How much room a string takes in this font.
-pub fn measure(text : String, font : @paint.FontId) -> @emath.Vec2 {
-  { x: js_measure(text, font.size, mono(font)), y: js_line_height(font.size), }
+/// How much room a string takes in this font size.
+pub fn measure(
+  text : String,
+  size : Double,
+  mono~ : Bool = false,
+) -> @moonmath.Vec2 {
+  let flag = if mono { 1 } else { 0 }
+  @moonmath.Vec2::new(
+    Float::from_double(js_measure(text, size, flag)),
+    Float::from_double(js_line_height(size)),
+  )
 }
 
 ///|
 /// The distance between the tops of two consecutive lines.
-pub fn line_height(font : @paint.FontId) -> Double {
-  js_line_height(font.size)
+pub fn line_height(size : Double) -> Double {
+  js_line_height(size)
 }
 
 ///|
 /// The longest prefix of the string that fits in this width.
-pub fn prefix(text : String, font : @paint.FontId, room : Double) -> Int32 {
-  js_prefix(text, font.size, mono(font), room)
-}
-
-///|
-/// Which of the two families a font asks for, as the browser side spells it.
-pub fn mono(font : @paint.FontId) -> Int32 {
-  match font.family {
-    Mono => 1
-    Sans => 0
-  }
+pub fn prefix(
+  text : String,
+  size : Double,
+  room : Double,
+  mono~ : Bool = false,
+) -> Int32 {
+  let flag = if mono { 1 } else { 0 }
+  js_prefix(text, size, flag, room)
 }
 
 ///|
@@ -103,94 +135,130 @@ fn lines(text : String) -> Array[String] {
 }
 
 ///|
-/// One line of the event queue.
-///
-/// The browser's events are flattened into text rather than crossing the
-/// boundary as objects: the foreign function interface carries numbers and
-/// strings, and a line of text is the one shape that needs no marshalling on
-/// either side.
-fn event_of(line : String) -> @input.Event? {
+/// One line of the event queue translated to a unified `@spec.Event`.
+fn event_of(line : String) -> @spec.Event? {
   let parts = words(line, 5)
   if parts.length() == 0 {
     return None
   }
   match parts[0] {
-    "m" => Some(PointerMoved(point(parts, 1)))
+    "m" =>
+      Some(
+        @spec.Pointer(
+          kind=@spec.Move,
+          x=number(parts, 1),
+          y=number(parts, 2),
+          button=None,
+          mods=@spec.Modifiers::none(),
+        ),
+      )
     "d" =>
       Some(
-        PointerButton(
-          at=point(parts, 1),
-          btn=button(number(parts, 3)),
-          down=true,
+        @spec.Pointer(
+          kind=@spec.Down,
+          x=number(parts, 1),
+          y=number(parts, 2),
+          button=Some(button(number(parts, 3))),
           mods=mods(number(parts, 4).to_int()),
         ),
       )
     "u" =>
       Some(
-        PointerButton(
-          at=point(parts, 1),
-          btn=button(number(parts, 3)),
-          down=false,
+        @spec.Pointer(
+          kind=@spec.Up,
+          x=number(parts, 1),
+          y=number(parts, 2),
+          button=Some(button(number(parts, 3))),
           mods=mods(number(parts, 4).to_int()),
         ),
       )
-    "g" => Some(PointerGone)
-    "s" => Some(Scroll(point(parts, 1)))
+    "g" =>
+      Some(
+        @spec.Pointer(
+          kind=@spec.Cancel,
+          x=0.0,
+          y=0.0,
+          button=None,
+          mods=@spec.Modifiers::none(),
+        ),
+      )
+    "s" =>
+      Some(
+        @spec.Wheel(
+          dx=number(parts, 1),
+          dy=number(parts, 2),
+          x=0.0,
+          y=0.0,
+          mods=@spec.Modifiers::none(),
+        ),
+      )
     "k" =>
       match key_of(word(parts, 1)) {
         Some(key) =>
           Some(
-            KeyDown(key~, mods=mods(number(parts, 2).to_int()), repeat=false),
+            @spec.KeyDown(
+              key~,
+              mods=mods(number(parts, 2).to_int()),
+              repeat=false,
+            ),
           )
         None => None
       }
-    "t" => Some(Text(unescape(rest(line))))
-    "v" => Some(Paste(unescape(rest(line))))
-    "f" => Some(Focus(number(parts, 1) != 0))
+    "t" => Some(@spec.Text(unescape(rest(line))))
+    "v" => Some(@spec.Paste(unescape(rest(line))))
+    "f" => Some(@spec.Focus(number(parts, 1) != 0))
+    "p" =>
+      Some(
+        @spec.ImePreedit(
+          text=unescape(rest_after(line, 3)),
+          cursor_start=number(parts, 1).to_int(),
+          cursor_end=number(parts, 2).to_int(),
+        ),
+      )
+    "c" => Some(@spec.ImeCommit(unescape(rest(line))))
     _ => None
   }
 }
 
 ///|
-fn key_of(name : String) -> @input.Key? {
+fn key_of(name : String) -> @spec.Key? {
   match name {
-    "Enter" => Some(Enter)
-    "Tab" => Some(Tab)
-    "Backspace" => Some(Backspace)
-    "Delete" => Some(Delete)
-    "Escape" => Some(Escape)
-    "Space" => Some(Space)
-    "ArrowLeft" => Some(Left)
-    "ArrowRight" => Some(Right)
-    "ArrowUp" => Some(Up)
-    "ArrowDown" => Some(Down)
-    "Home" => Some(Home)
-    "End" => Some(End)
-    "PageUp" => Some(PageUp)
-    "PageDown" => Some(PageDown)
+    "Enter" => Some(@spec.Enter)
+    "Tab" => Some(@spec.Tab)
+    "Backspace" => Some(@spec.Backspace)
+    "Delete" => Some(@spec.Delete)
+    "Escape" => Some(@spec.Escape)
+    "Space" => Some(@spec.Space)
+    "ArrowLeft" => Some(@spec.Left)
+    "ArrowRight" => Some(@spec.Right)
+    "ArrowUp" => Some(@spec.Up)
+    "ArrowDown" => Some(@spec.Down)
+    "Home" => Some(@spec.Home)
+    "End" => Some(@spec.End)
+    "PageUp" => Some(@spec.PageUp)
+    "PageDown" => Some(@spec.PageDown)
     _ => None
   }
 }
 
 ///|
-fn button(index : Double) -> @input.Btn {
+fn button(index : Double) -> @spec.PointerButton {
   if index >= 2 {
-    Middle
+    @spec.Middle
   } else if index >= 1 {
-    Secondary
+    @spec.Secondary
   } else {
-    Primary
+    @spec.Primary
   }
 }
 
 ///|
-fn mods(bits : Int32) -> @input.Mods {
-  { ctrl: bits % 2 == 1, alt: bits / 2 % 2 == 1, shift: bits / 4 % 2 == 1, }
-}
-
-///|
-fn point(parts : Array[String], at : Int32) -> @emath.Vec2 {
-  { x: number(parts, at), y: number(parts, at + 1), }
+fn mods(bits : Int32) -> @spec.Modifiers {
+  @spec.Modifiers::new(
+    ctrl=bits % 2 == 1,
+    alt=bits / 2 % 2 == 1,
+    shift=bits / 4 % 2 == 1,
+  )
 }
 
 ///|
@@ -209,11 +277,6 @@ fn number(parts : Array[String], at : Int32) -> Double {
 
 ///|
 /// A decimal number, which is all the protocol ever carries.
-///
-/// The digits are collected into one integer and divided once at the end: a
-/// scale divided down by ten for every place after the point drifts in the last
-/// bit, and a coordinate that arrives as -0.7500000000000001 is a rectangle
-/// that snaps to a different sixty-fourth than the one that was sent.
 fn parse(text : String) -> Double {
   let mut digits = 0.0
   let mut scale = 1.0
@@ -260,20 +323,33 @@ fn words(line : String, most : Int32) -> Array[String] {
 }
 
 ///|
-/// Everything after the first space, which is where a line carrying text puts
-/// it so that spaces in the text need no escaping.
+/// Everything after the first space.
 fn rest(line : String) -> String {
-  for i in 0..<line.length() {
+  rest_after(line, 1)
+}
+
+///|
+/// Everything after the `spaces`-th space separator, preserving spaces inside payloads.
+fn rest_after(line : String, spaces : Int32) -> String {
+  let mut seen = 0
+  let mut i = 0
+  while i < line.length() {
     if line[i].to_int() == 32 {
-      return line[i + 1:].to_owned()
+      seen += 1
+      if seen == spaces {
+        return line[i + 1:].to_owned()
+      }
+      while i + 1 < line.length() && line[i + 1].to_int() == 32 {
+        i += 1
+      }
     }
+    i += 1
   }
   ""
 }
 
 ///|
-/// Newlines and backslashes come across escaped, since the queue is a line at a
-/// time.
+/// Newlines and backslashes come across escaped, since the queue is a line at a time.
 fn unescape(text : String) -> String {
   let out = StringBuilder()
   let mut i = 0

@@ -78,3 +78,36 @@ test "render_frame_html maps expanded semantic roles" {
   assert_true(markup.contains("<span id=\"bd\" class=\"badge\">LTS</span>"))
   assert_true(markup.contains("<hr id=\"sp\" />"))
 }
+
+///|
+test "surf backends expose WebCanvas SurfaceHandle and parse IME/touch/drop" {
+  let vp = @spec.Viewport::new(320.0, 200.0)
+  let html_b = @surf.SurfHtmlBackend::new(vp)
+  let canvas_b = @surf.SurfCanvasBackend::new(vp)
+  assert_eq(html_b.surface_handle(), @spec.WebCanvas(selector="#moonsurf"))
+  assert_eq(
+    canvas_b.surface_handle(selector="#pane"),
+    @spec.WebCanvas(selector="#pane"),
+  )
+  let evs = @surf.parse_surf_events(
+    "preedit 0 2 nihao\ncommit 你好\ntouch 1 down 10 20\ndrop 5 6 /tmp/a.txt\n",
+  )
+  assert_eq(evs.length(), 4)
+  assert_eq(
+    evs[0],
+    @spec.ImePreedit(text="nihao", cursor_start=0, cursor_end=2),
+  )
+  assert_eq(evs[1], @spec.ImeCommit("你好"))
+  assert_eq(
+    evs[2],
+    @spec.Touch(
+      id=1,
+      kind=@spec.Down,
+      x=10.0,
+      y=20.0,
+      pressure=1.0,
+      mods=@spec.Modifiers::none(),
+    ),
+  )
+  assert_eq(evs[3], @spec.FileDrop(paths=["/tmp/a.txt"], x=5.0, y=6.0))
+}

@@ -1,6 +1,6 @@
 name = "moonbitstack/moonpane"
 
-version = "0.2.0"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -31,17 +31,16 @@ keywords = [
   "layout",
   "text",
   "graphics",
-  "moonegui",
+  "moonsurf",
   "moonbit",
 ]
 
-description = "The browser host for moonegui: one frame painted on a canvas or built as DOM elements."
+description = "Browser Canvas2D and HTML5 DOM host for moonsurf."
 
 preferred_target = "js"
 
 import {
-  "moonbitstack/moonegui@0.2.3",
-  "moonbitstack/moonsurf@0.0.2",
+  "moonbitstack/moonsurf@0.0.3",
   "moonbitstack/moonrgba@0.2.2",
   "moonbitstack/moonmath@0.3.0",
 }

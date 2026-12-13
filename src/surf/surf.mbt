@@ -189,6 +189,15 @@ pub fn SurfHtmlBackend::new(vp : @spec.Viewport) -> SurfHtmlBackend {
 }
 
 ///|
+/// Zero-FFI surface descriptor for this HTML backend.
+pub fn SurfHtmlBackend::surface_handle(
+  _self : SurfHtmlBackend,
+  selector~ : String = "#moonsurf",
+) -> @spec.SurfaceHandle {
+  @spec.SurfaceHandle::WebCanvas(selector~)
+}
+
+///|
 /// The markup written by the last frame presented.
 pub fn SurfHtmlBackend::last_html(self : SurfHtmlBackend) -> String {
   self.html
@@ -246,6 +255,15 @@ pub struct SurfCanvasBackend {
 /// A backend that lowers a frame to draw operations.
 pub fn SurfCanvasBackend::new(vp : @spec.Viewport) -> SurfCanvasBackend {
   { vp, ops: [], }
+}
+
+///|
+/// Zero-FFI surface descriptor for this Canvas2D backend.
+pub fn SurfCanvasBackend::surface_handle(
+  _self : SurfCanvasBackend,
+  selector~ : String = "#moonsurf",
+) -> @spec.SurfaceHandle {
+  @spec.SurfaceHandle::WebCanvas(selector~)
 }
 
 ///|
@@ -457,6 +475,47 @@ pub fn parse_surf_events(lines : String) -> Array[@spec.Event] {
             _ => @spec.Light
           }
           out.push(@spec.ThemeChanged(mode))
+        }
+      "preedit" =>
+        if parts.length() >= 4 {
+          out.push(
+            @spec.ImePreedit(
+              text=parts[3],
+              cursor_start=parse_num_d(parts[1]).to_int(),
+              cursor_end=parse_num_d(parts[2]).to_int(),
+            ),
+          )
+        }
+      "commit" => if parts.length() >= 2 { out.push(@spec.ImeCommit(parts[1])) }
+      "touch" =>
+        if parts.length() >= 4 {
+          let kind = match parts[2] {
+            "up" => @spec.PointerKind::Up
+            "move" => @spec.PointerKind::Move
+            "cancel" => @spec.PointerKind::Cancel
+            _ => @spec.PointerKind::Down
+          }
+          let y = if parts.length() >= 5 { parse_num_d(parts[4]) } else { 0.0 }
+          out.push(
+            @spec.Touch(
+              id=parse_num_d(parts[1]).to_int(),
+              kind~,
+              x=parse_num_d(parts[3]),
+              y~,
+              pressure=1.0,
+              mods~,
+            ),
+          )
+        }
+      "drop" =>
+        if parts.length() >= 4 {
+          out.push(
+            @spec.FileDrop(
+              paths=[parts[3]],
+              x=parse_num_d(parts[1]),
+              y=parse_num_d(parts[2]),
+            ),
+          )
         }
       _ => ()
     }

@@ -28,6 +28,7 @@ pub struct SurfCanvasBackend {
 }
 pub fn SurfCanvasBackend::last_ops(Self) -> Array[CanvasOp]
 pub fn SurfCanvasBackend::new(@spec.Viewport) -> Self
+pub fn SurfCanvasBackend::surface_handle(Self, selector? : String) -> @spec.SurfaceHandle
 pub impl @spec.Backend for SurfCanvasBackend
 
 pub struct SurfHtmlBackend {
@@ -36,6 +37,7 @@ pub struct SurfHtmlBackend {
 }
 pub fn SurfHtmlBackend::last_html(Self) -> String
 pub fn SurfHtmlBackend::new(@spec.Viewport) -> Self
+pub fn SurfHtmlBackend::surface_handle(Self, selector? : String) -> @spec.SurfaceHandle
 pub impl @spec.Backend for SurfHtmlBackend
 
 // Type aliases

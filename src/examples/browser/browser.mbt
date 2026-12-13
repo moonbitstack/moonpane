@@ -2,10 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// Everything the interface remembers between frames.
-///
-/// The state is the caller's, not the library's: a widget takes the old value
-/// and gives back the new one, and this is where the new one is kept.
 priv struct Demo {
   mut ticked : Bool
   mut wrapped : Bool
@@ -26,122 +22,143 @@ let demo : Demo = {
 }
 
 ///|
-/// Draw one frame of the demonstration.
-fn ui(root : @ctx.Ui) -> Unit {
-  root.panel(fn(page) {
-    @widget.heading(page, "moonegui") |> ignore
-    @widget.weak(page, "Canvas or DOM: one frame.") |> ignore
-    @widget.separator(page) |> ignore
-    page.horizontal(fn(row) {
-      if @widget.button(row, "Press me").clicked {
-        demo.clicks = demo.clicks + 1
-      }
-      if @widget.accent_button(row, "Reset").clicked {
-        demo.clicks = 0
-      }
-      @widget.label(row, "clicked " + demo.clicks.to_string() + " times")
-      |> ignore
+priv enum DemoMsg {
+  Inc
+  Reset
+  ToggleTicked(Bool)
+  ToggleWrapped(Bool)
+  SetTheme(Bool)
+  SetSize(Double)
+  SetName(String)
+}
+
+///|
+fn demo_theme(dark : Bool) -> @ui.Theme {
+  let base = @ui.Theme::default(
+    mode=if dark { @spec.Dark } else { @spec.Light },
+  )
+  {
+    mode: base.mode,
+    light: base.light,
+    dark: { ..base.dark, bg: @moonrgba.Color::rgb(24, 24, 27), },
+  }
+}
+
+///|
+fn build_demo(_state : Demo) -> @ui.Node[DemoMsg] {
+  let u : @ui.Ui[DemoMsg] = @ui.Ui::new(id="root")
+  u.panel("page", "moonpane", fn(page) {
+    page.heading("title", "moonsurf on moonpane")
+    page.text("sub", "Canvas or DOM: one frame.")
+    page.separator("sep")
+    page.row("actions", fn(r) {
+      r.button("press", "Press me", Inc)
+      r.button("reset", "Reset", Reset)
+      r.text("count", "clicked " + demo.clicks.to_string() + " times")
     })
-    |> ignore
-    page.gap(4)
-    page.horizontal(fn(row) {
-      demo.ticked = @widget.checkbox(row, "Ticked", demo.ticked).0
-      demo.wrapped = @widget.checkbox(row, "Wrap the paragraph", demo.wrapped).0
+    page.row("toggles", fn(r) {
+      r.checkbox("ticked", "Ticked", demo.ticked, fn(v) { ToggleTicked(v) })
+      r.checkbox("wrapped", "Wrap paragraph", demo.wrapped, fn(v) {
+        ToggleWrapped(v)
+      })
     })
-    |> ignore
-    page.horizontal(fn(row) {
-      // The radio returns the value it now stands for (chosen or clicked), so a
-      // press is read from the hit response: otherwise a frame drawn one step
-      // behind the state can veto the click and the pair sticks in one light.
-      let (_, dark) = @widget.radio(row, "Dark", demo.theme)
-      let (_, light) = @widget.radio(row, "Light", !demo.theme)
-      if dark.clicked {
-        demo.theme = true
-      }
-      if light.clicked {
-        demo.theme = false
-      }
+    page.row("themes", fn(r) {
+      r.button("dark-btn", "Dark", SetTheme(true))
+      r.button("light-btn", "Light", SetTheme(false))
     })
-    |> ignore
-    page.gap(4)
-    demo.size = @widget.slider_with_label(page, "Text size", demo.size).0
-    page.gap(4)
-    @widget.label(page, "Your name") |> ignore
-    demo.name = @widget.edit(page, demo.name, hint="type here", width=260).0
-    page.gap(4)
+    page.slider("size", demo.size, fn(v) { SetSize(v) }, low=0.0, high=1.0)
+    page.input("name", demo.name, fn(s) { SetName(s) }, placeholder="type here")
     let greeting = if demo.name == "" {
       "Nobody has been greeted yet."
     } else {
       "Hello, " + demo.name + "."
     }
-    @widget.label(page, greeting) |> ignore
+    page.text("greeting", greeting)
     if demo.ticked {
-      @widget.label(
-        page,
-        "This paragraph is here to show how a long piece of text is broken into rows when it is wider than the region it is drawn in, and left on one row when it is not.",
-        wrap=demo.wrapped,
+      page.text(
+        "para", "One moonsurf frame painted on a 2D canvas or mounted as HTML5 elements.",
       )
-      |> ignore
     }
   })
-  |> ignore
+  u.finish()
 }
 
 ///|
-/// Hand the host a frame at a time, drawing on a canvas.
-///
-/// The loop belongs to the browser: `requestAnimationFrame` calls in, the
-/// library builds the interface and gives back a list of shapes, and this plays
-/// them onto the canvas. Nothing in the library is asynchronous.
+fn update_demo(_state : Demo, msg : DemoMsg) -> Demo {
+  match msg {
+    Inc => demo.clicks = demo.clicks + 1
+    Reset => demo.clicks = 0
+    ToggleTicked(v) => demo.ticked = v
+    ToggleWrapped(v) => demo.wrapped = v
+    SetTheme(v) => demo.theme = v
+    SetSize(v) => demo.size = clamp(v)
+    SetName(s) => demo.name = s
+  }
+  demo
+}
+
+///|
+fn make_demo_runtime() -> @ui.Runtime[Demo, DemoMsg] {
+  let line_h = 16.0 + demo.size * 8.0
+  @ui.Runtime::new(
+    demo,
+    update_demo,
+    build_demo,
+    engine=@ui.PixelEngine::new(line_height=line_h),
+    theme=demo_theme(demo.theme),
+  )
+}
+
+///|
+/// Hand the host a frame at a time, drawing on a 2D canvas.
 #export_name("start")
 pub fn start() -> Unit {
   let canvas : @canvas.Canvas = @canvas.Canvas::new()
-  let context = @ctx.Ctx::new(canvas)
+  let rt = make_demo_runtime()
   canvas.listen()
   let mut last = @web.now()
   frames(fn() {
     let now = @web.now()
     let dt = now - last
     last = now
-    dress(context)
-    let out = context.run(canvas.raw(now, dt), ui)
-    canvas.clear(context.style().background)
-    @back.play(out.shapes, canvas)
+    rt.set_theme_mode(if demo.theme { @spec.Dark } else { @spec.Light })
+    let mode = if demo.theme { @spec.Dark } else { @spec.Light }
+    let frame = @spec.App::step(rt, canvas.raw(now, dt, theme=mode))
+    @spec.Backend::present(canvas, frame) catch {
+      _ => ()
+    }
   })
 }
 
 ///|
 /// The same interface, drawn as elements in the document instead.
-///
-/// Only the backend changes: the frame, the widgets and the state are the same
-/// code, which is the point of keeping a frame a list of shapes.
 #export_name("start_html")
 pub fn start_html() -> Unit {
   let page : @html.Html = @html.Html::new()
-  let context = @ctx.Ctx::new(page)
+  let rt = make_demo_runtime()
   page.listen()
   let mut last = @web.now()
   frames(fn() {
     let now = @web.now()
     let dt = now - last
     last = now
-    dress(context)
-    let out = context.run(page.raw(now, dt), ui)
-    page.begin(context.style().background)
-    @back.play(out.shapes, page)
-    page.end()
+    rt.set_theme_mode(if demo.theme { @spec.Dark } else { @spec.Light })
+    let mode = if demo.theme { @spec.Dark } else { @spec.Light }
+    let frame = @spec.App::step(rt, page.raw(now, dt, theme=mode))
+    @spec.Backend::present(page, frame) catch {
+      _ => ()
+    }
   })
 }
 
 ///|
-/// Drive both the HTML element surface and the 2D canvas surface in lockstep
-/// from the same state so the documentation vitrine shows both backends live.
+/// Drive both the HTML element surface and the 2D canvas surface in lockstep.
 #export_name("start_twin")
 pub fn start_twin(canvas_id : String, html_id : String) -> Unit {
   let canvas : @canvas.Canvas = @canvas.Canvas::new(id=canvas_id)
   let page : @html.Html = @html.Html::new(id=html_id)
-  let c_ctx = @ctx.Ctx::new(canvas)
-  let h_ctx = @ctx.Ctx::new(page)
+  let c_rt = make_demo_runtime()
+  let h_rt = make_demo_runtime()
   canvas.listen()
   page.listen()
   let mut last = @web.now()
@@ -149,16 +166,17 @@ pub fn start_twin(canvas_id : String, html_id : String) -> Unit {
     let now = @web.now()
     let dt = now - last
     last = now
-    dress(h_ctx)
-    let h_out = h_ctx.run(page.raw(now, dt), ui)
-    page.begin(h_ctx.style().background)
-    @back.play(h_out.shapes, page)
-    page.end()
-
-    dress(c_ctx)
-    let c_out = c_ctx.run(canvas.raw(now, dt), ui)
-    canvas.clear(c_ctx.style().background)
-    @back.play(c_out.shapes, canvas)
+    let mode = if demo.theme { @spec.Dark } else { @spec.Light }
+    h_rt.set_theme_mode(mode)
+    let h_frame = @spec.App::step(h_rt, page.raw(now, dt, theme=mode))
+    @spec.Backend::present(page, h_frame) catch {
+      _ => ()
+    }
+    c_rt.set_theme_mode(mode)
+    let c_frame = @spec.App::step(c_rt, canvas.raw(now, dt, theme=mode))
+    @spec.Backend::present(canvas, c_frame) catch {
+      _ => ()
+    }
   })
 }
 
@@ -170,11 +188,7 @@ pub fn set_demo_dark(dark : Bool) -> Unit {
 }
 
 ///|
-/// The whole state, as one line, so that two surfaces in two documents can be
-/// kept in step by a page that holds both of them.
-///
-/// Fields are joined by `&`, and the one free-form field is escaped, so a name
-/// containing the separators still survives the trip.
+/// The whole state, as one line, so that two surfaces can stay in sync.
 #export_name("demo_state")
 pub fn demo_state() -> String {
   let line = StringBuilder()
@@ -188,8 +202,7 @@ pub fn demo_state() -> String {
 }
 
 ///|
-/// Take the state another surface sent. Fields this build does not know are
-/// ignored, and the slider is kept inside the range it was given.
+/// Apply a serialized state line from another surface.
 #export_name("demo_apply")
 pub fn demo_apply(text : String) -> Unit {
   for field in fields(text) {
@@ -238,7 +251,6 @@ fn count(value : String) -> Int32 {
 }
 
 ///|
-/// A decimal number, which is all this protocol carries.
 fn number(text : String) -> Double {
   let mut digits = 0.0
   let mut scale = 1.0
@@ -303,8 +315,6 @@ fn unescape(text : String) -> String {
 }
 
 ///|
-/// The five characters the protocol has to hide, and nothing else: an escape
-/// this side did not write is left in the text rather than dropped.
 fn escaped(high : Int32?, low : Int32?) -> String? {
   match (high, low) {
     (Some(a), Some(b)) =>
@@ -358,18 +368,6 @@ fn pair(field : String) -> (String, String) {
     }
   }
   (field, "")
-}
-
-///|
-/// The style this frame is drawn with, which the demonstration itself chooses.
-fn dress(context : @ctx.Ctx) -> Unit {
-  context.set_style(if demo.theme { @ctx.dark } else { @ctx.light })
-  let style = context.style()
-  let font : @paint.FontId = {
-    ..style.font,
-    size: @emath.lerp(11, 22, demo.size),
-  }
-  context.set_style({ ..style, font, })
 }
 
 ///|

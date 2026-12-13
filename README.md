@@ -19,11 +19,10 @@
 
 ---
 
-moonpane is the browser host for `moonegui`. A frame is laid out once, measured
+moonpane is the browser host for `moonsurf`. A frame is laid out once, measured
 once, and then either painted onto a `<canvas>` or built into the page as
-elements. Both surfaces answer the same contract — the same rectangle, the same
-measured string, the same pointer event — so moving a program from one to the
-other is a line of code.
+elements. Both surfaces answer the same `@spec.Backend` contract, so moving a
+program from one to the other is a line of code.
 
 What the canvas buys is one surface and a repaint. What the document buys is
 selectable text, zoom, screen readers and hardware scrolling, at one element
@@ -51,15 +50,20 @@ Four moves: listen, run one frame, clear, play the shapes back.
 
 ```moonbit
 let surface : @canvas.Canvas = @canvas.Canvas::new()
-let context = @ctx.Ctx::new(surface)
 surface.listen()
-let out = context.run(surface.raw(0.0, 0.016), fn(ui) {
-  @widget.heading(ui, "moonpane") |> ignore
-  @widget.separator(ui) |> ignore
-  @widget.label(ui, "one frame, painted once") |> ignore
-})
-surface.clear(context.style().background)
-@back.play(out.shapes, surface)
+let vp = @web.viewport()
+let frame = @spec.Frame::new(vp, semantic=[
+  @spec.SemanticNode::new(
+    "title",
+    @spec.Heading(1),
+    @moonmath.Rect::new(
+      @moonmath.Vec2::new(16.0, 16.0),
+      @moonmath.Vec2::new(240.0, 48.0),
+    ),
+    label="moonpane",
+  ),
+])
+try { @spec.Backend::present(surface, frame) } catch { _ => () }
 ```
 
 In a page the four moves repeat inside `requestAnimationFrame`, with the time
@@ -73,15 +77,20 @@ leaves the document untouched.
 
 ```moonbit
 let page : @html.Html = @html.Html::new()
-let context = @ctx.Ctx::new(page)
 page.listen()
-let out = context.run(page.raw(0.0, 0.016), fn(ui) {
-  @widget.heading(ui, "moonpane") |> ignore
-  @widget.label(ui, "one frame, built once") |> ignore
-})
-page.begin(context.style().background)
-@back.play(out.shapes, page)
-page.end()
+let vp = @web.viewport()
+let frame = @spec.Frame::new(vp, semantic=[
+  @spec.SemanticNode::new(
+    "title",
+    @spec.Heading(1),
+    @moonmath.Rect::new(
+      @moonmath.Vec2::new(16.0, 16.0),
+      @moonmath.Vec2::new(240.0, 48.0),
+    ),
+    label="moonpane",
+  ),
+])
+try { @spec.Backend::present(page, frame) } catch { _ => () }
 ```
 
 `page.count()` reports how many elements the last frame left in the document.

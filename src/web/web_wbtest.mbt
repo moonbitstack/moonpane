@@ -2,9 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// The one event on this line, or a stop: a line the browser meant to send but
-/// this side could not read is a bug worth failing on rather than skipping.
-fn expect(line : String) -> @input.Event {
+fn expect(line : String) -> @spec.Event {
   match event_of(line) {
     Some(event) => event
     None => abort("no event from \"" + line + "\"")
@@ -23,9 +21,9 @@ test "the queue is split into lines, and the blank ones are not events" {
 ///|
 test "a move carries the pointer position, fractions and all" {
   match expect("m 10.5 -3") {
-    PointerMoved(at) => {
-      assert_eq(at.x, 10.5)
-      assert_eq(at.y, -3)
+    @spec.Pointer(kind=@spec.Move, x~, y~, button=None, ..) => {
+      assert_eq(x, 10.5)
+      assert_eq(y, -3.0)
     }
     _ => abort("a move is a move")
   }
@@ -34,9 +32,9 @@ test "a move carries the pointer position, fractions and all" {
 ///|
 test "a position no longer has to be a whole number of pixels" {
   match expect("d 0.25 12.75 0 0") {
-    PointerButton(at~, ..) => {
-      assert_eq(at.x, 0.25)
-      assert_eq(at.y, 12.75)
+    @spec.Pointer(x~, y~, ..) => {
+      assert_eq(x, 0.25)
+      assert_eq(y, 12.75)
     }
     _ => abort("a press is a press")
   }
@@ -45,18 +43,16 @@ test "a position no longer has to be a whole number of pixels" {
 ///|
 test "a press and a release say which button and which modifiers" {
   match expect("d 4 5 0 7") {
-    PointerButton(btn~, down~, mods~, ..) => {
-      assert_eq(btn, Primary)
-      assert_eq(down, true)
-      assert_eq(mods, { ctrl: true, alt: true, shift: true, })
+    @spec.Pointer(kind=@spec.Down, button=Some(btn), mods~, ..) => {
+      assert_eq(btn, @spec.Primary)
+      assert_eq(mods, @spec.Modifiers::new(ctrl=true, alt=true, shift=true))
     }
     _ => abort("a press is a press")
   }
   match expect("u 4 5 1 0") {
-    PointerButton(btn~, down~, mods~, ..) => {
-      assert_eq(btn, Secondary)
-      assert_eq(down, false)
-      assert_eq(mods, @input.none)
+    @spec.Pointer(kind=@spec.Up, button=Some(btn), mods~, ..) => {
+      assert_eq(btn, @spec.Secondary)
+      assert_eq(mods, @spec.Modifiers::none())
     }
     _ => abort("a release is a release")
   }
@@ -64,25 +60,25 @@ test "a press and a release say which button and which modifiers" {
 
 ///|
 test "a button index names a button, and anything past the middle is the middle" {
-  assert_eq(button(0), Primary)
-  assert_eq(button(1), Secondary)
-  assert_eq(button(2), Middle)
-  assert_eq(button(9), Middle)
+  assert_eq(button(0), @spec.Primary)
+  assert_eq(button(1), @spec.Secondary)
+  assert_eq(button(2), @spec.Middle)
+  assert_eq(button(9), @spec.Middle)
 }
 
 ///|
 test "modifier bits are ctrl, then alt, then shift" {
-  assert_eq(mods(0), @input.none)
-  assert_eq(mods(1), { ctrl: true, alt: false, shift: false, })
-  assert_eq(mods(2), { ctrl: false, alt: true, shift: false, })
-  assert_eq(mods(4), { ctrl: false, alt: false, shift: true, })
-  assert_eq(mods(5), { ctrl: true, alt: false, shift: true, })
+  assert_eq(mods(0), @spec.Modifiers::none())
+  assert_eq(mods(1), @spec.Modifiers::new(ctrl=true))
+  assert_eq(mods(2), @spec.Modifiers::new(alt=true))
+  assert_eq(mods(4), @spec.Modifiers::new(shift=true))
+  assert_eq(mods(5), @spec.Modifiers::new(ctrl=true, shift=true))
 }
 
 ///|
-test "the pointer leaving the surface is its own event" {
+test "the pointer leaving the surface becomes Pointer(Cancel)" {
   match expect("g") {
-    PointerGone => ()
+    @spec.Pointer(kind=@spec.Cancel, ..) => ()
     _ => abort("a pointer that has gone has gone")
   }
 }
@@ -90,9 +86,9 @@ test "the pointer leaving the surface is its own event" {
 ///|
 test "scrolling carries both axes, negative being up and left" {
   match expect("s -0.5 -120") {
-    Scroll(by) => {
-      assert_eq(by.x, -0.5)
-      assert_eq(by.y, -120)
+    @spec.Wheel(dx~, dy~, ..) => {
+      assert_eq(dx, -0.5)
+      assert_eq(dy, -120.0)
     }
     _ => abort("a scroll is a scroll")
   }
@@ -100,21 +96,21 @@ test "scrolling carries both axes, negative being up and left" {
 
 ///|
 test "every named key is understood" {
-  let names : Array[(String, @input.Key)] = [
-    ("Enter", @input.Enter),
-    ("Tab", @input.Tab),
-    ("Backspace", @input.Backspace),
-    ("Delete", @input.Delete),
-    ("Escape", @input.Escape),
-    ("Space", @input.Space),
-    ("ArrowLeft", @input.Left),
-    ("ArrowRight", @input.Right),
-    ("ArrowUp", @input.Up),
-    ("ArrowDown", @input.Down),
-    ("Home", @input.Home),
-    ("End", @input.End),
-    ("PageUp", @input.PageUp),
-    ("PageDown", @input.PageDown),
+  let names : Array[(String, @spec.Key)] = [
+    ("Enter", @spec.Enter),
+    ("Tab", @spec.Tab),
+    ("Backspace", @spec.Backspace),
+    ("Delete", @spec.Delete),
+    ("Escape", @spec.Escape),
+    ("Space", @spec.Space),
+    ("ArrowLeft", @spec.Left),
+    ("ArrowRight", @spec.Right),
+    ("ArrowUp", @spec.Up),
+    ("ArrowDown", @spec.Down),
+    ("Home", @spec.Home),
+    ("End", @spec.End),
+    ("PageUp", @spec.PageUp),
+    ("PageDown", @spec.PageDown),
   ]
   for entry in names {
     let (name, key) = entry
@@ -132,9 +128,9 @@ test "a key this side has no use for is not a key down" {
 ///|
 test "a key down carries its modifiers and is never a repeat" {
   match expect("k ArrowLeft 4") {
-    KeyDown(key~, mods~, repeat~) => {
-      assert_eq(key, Left)
-      assert_eq(mods, { ctrl: false, alt: false, shift: true, })
+    @spec.KeyDown(key~, mods~, repeat~) => {
+      assert_eq(key, @spec.Left)
+      assert_eq(mods, @spec.Modifiers::new(shift=true))
       assert_eq(repeat, false)
     }
     _ => abort("a key down is a key down")
@@ -144,7 +140,7 @@ test "a key down carries its modifiers and is never a repeat" {
 ///|
 test "text keeps every space after the first one" {
   match expect("t hello  world ") {
-    Text(text) => assert_eq(text, "hello  world ")
+    @spec.Text(text) => assert_eq(text, "hello  world ")
     _ => abort("typed text is text")
   }
 }
@@ -152,11 +148,11 @@ test "text keeps every space after the first one" {
 ///|
 test "typing a space sends the key and the character it produces" {
   match expect("k Space 0") {
-    KeyDown(key~, ..) => assert_eq(key, Space)
+    @spec.KeyDown(key~, ..) => assert_eq(key, @spec.Space)
     _ => abort("a space is a key")
   }
   match expect("t  ") {
-    Text(text) => assert_eq(text, " ")
+    @spec.Text(text) => assert_eq(text, " ")
     _ => abort("a space is text")
   }
 }
@@ -164,11 +160,11 @@ test "typing a space sends the key and the character it produces" {
 ///|
 test "an escape brings back the newline and the backslash it hid" {
   match expect("t one\\ntwo") {
-    Text(text) => assert_eq(text, "one\ntwo")
+    @spec.Text(text) => assert_eq(text, "one\ntwo")
     _ => abort("typed text is text")
   }
   match expect("t a\\\\b") {
-    Text(text) => assert_eq(text, "a\\b")
+    @spec.Text(text) => assert_eq(text, "a\\b")
     _ => abort("typed text is text")
   }
   assert_eq(unescape("a\\"), "a\\")
@@ -177,7 +173,7 @@ test "an escape brings back the newline and the backslash it hid" {
 ///|
 test "pasting keeps the lines of what was pasted" {
   match expect("v one\\ntwo\\n") {
-    Paste(text) => assert_eq(text, "one\ntwo\n")
+    @spec.Paste(text) => assert_eq(text, "one\ntwo\n")
     _ => abort("a paste is a paste")
   }
 }
@@ -185,12 +181,28 @@ test "pasting keeps the lines of what was pasted" {
 ///|
 test "the surface gaining and losing the keyboard is one event either way" {
   match expect("f 1") {
-    Focus(yes) => assert_eq(yes, true)
+    @spec.Focus(yes) => assert_eq(yes, true)
     _ => abort("focus is focus")
   }
   match expect("f 0") {
-    Focus(yes) => assert_eq(yes, false)
+    @spec.Focus(yes) => assert_eq(yes, false)
     _ => abort("focus is focus")
+  }
+}
+
+///|
+test "IME preedit and commit lines decode cleanly" {
+  match expect("p 1 3 ni hao") {
+    @spec.ImePreedit(text~, cursor_start~, cursor_end~) => {
+      assert_eq(text, "ni hao")
+      assert_eq(cursor_start, 1)
+      assert_eq(cursor_end, 3)
+    }
+    _ => abort("expected ImePreedit")
+  }
+  match expect("c 你好") {
+    @spec.ImeCommit(text) => assert_eq(text, "你好")
+    _ => abort("expected ImeCommit")
   }
 }
 

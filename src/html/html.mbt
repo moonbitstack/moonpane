@@ -3,16 +3,6 @@
 
 ///|
 /// A backend that draws a frame as elements in the document.
-///
-/// The same shapes that go onto a canvas can go into the page instead: a
-/// rectangle is a `div`, a circle is a `div` with a round border, a path is an
-/// `svg`, and a row of text is a `div` the browser renders with its own text
-/// engine. What that buys is everything the document already has — selectable
-/// text, hardware scrolling, zoom, and elements a screen reader can be taught
-/// to read — at the cost of one element per shape.
-///
-/// Both browser backends measure through the same code, so a page laid out for
-/// one is laid out identically for the other.
 pub struct Html {
   id : String
 }
@@ -32,20 +22,43 @@ pub fn Html::id(self : Html) -> String {
 }
 
 ///|
-/// How large the surface is, in the units a frame is laid out in.
-pub fn Html::size(_self : Html) -> @emath.Rect {
+/// Zero-FFI surface descriptor identifying this browser DOM container.
+pub fn Html::surface_handle(self : Html) -> @spec.SurfaceHandle {
+  @spec.SurfaceHandle::WebCanvas(selector="#" + self.id)
+}
+
+///|
+/// How large the surface is, in logical pixels.
+pub fn Html::size(_self : Html) -> @moonmath.Rect {
   @web.size()
 }
 
 ///|
+fn rgba8(c : @moonrgba.Color) -> (Int32, Int32, Int32, Int32) {
+  let (r, g, b) = c.rgb8()
+  let a = (c.alpha * 255.0 + 0.5).to_int()
+  let a_clamped = if a < 0 { 0 } else if a > 255 { 255 } else { a }
+  (r, g, b, a_clamped)
+}
+
+///|
+fn fill_color(fill : @spec.Fill) -> @moonrgba.Color? {
+  match fill {
+    @spec.Solid(c) => Some(c)
+    @spec.LinearGradient(stops~, ..) =>
+      if stops.length() > 0 {
+        Some(stops[0].color)
+      } else {
+        None
+      }
+  }
+}
+
+///|
 /// Start a frame: every element from the frame before is offered for reuse.
-///
-/// A frame is drawn in order, so the nth shape this frame can take over the
-/// element the nth shape used last frame whenever the two are the same kind.
-/// That keeps the document from being rebuilt sixty times a second, and it is
-/// why this backend needs a `begin` where the canvas one needs a `clear`.
-pub fn Html::begin(_self : Html, color : @paint.Color) -> Unit {
-  js_begin(color.r, color.g, color.b, color.a)
+pub fn Html::begin(_self : Html, color : @moonrgba.Color) -> Unit {
+  let (r, g, b, a) = rgba8(color)
+  js_begin(r, g, b, a)
 }
 
 ///|
@@ -68,8 +81,13 @@ pub fn Html::unlisten(_self : Html) -> Unit {
 
 ///|
 /// Everything that happened since the last frame.
-pub fn Html::raw(_self : Html, time : Double, dt : Double) -> @input.Raw {
-  @web.raw(time, dt)
+pub fn Html::raw(
+  _self : Html,
+  time : Double,
+  dt : Double,
+  theme~ : @spec.ThemeMode = Dark,
+) -> @spec.RawInput {
+  @web.raw(time, dt, theme~)
 }
 
 ///|
@@ -79,173 +97,282 @@ pub fn Html::count(_self : Html) -> Int32 {
 }
 
 ///|
-/// How much room a string takes in this font, measured once for both surfaces.
-pub impl @back.Backend for Html with fn measure(_self, text, font) {
-  @web.measure(text, font)
+/// How much room a string takes in this font size.
+pub fn Html::measure(
+  _self : Html,
+  text : String,
+  size : Double,
+  mono~ : Bool = false,
+) -> @moonmath.Vec2 {
+  @web.measure(text, size, mono~)
 }
 
 ///|
 /// The distance between the tops of two consecutive lines.
-pub impl @back.Backend for Html with fn line_height(_self, font) {
-  @web.line_height(font)
+pub fn Html::line_height(_self : Html, size : Double) -> Double {
+  @web.line_height(size)
 }
 
 ///|
 /// The longest prefix of a string that fits in this width.
-pub impl @back.Backend for Html with fn measure_prefix(_self, text, font, room) {
-  @web.prefix(text, font, room)
+pub fn Html::measure_prefix(
+  _self : Html,
+  text : String,
+  size : Double,
+  room : Double,
+  mono~ : Bool = false,
+) -> Int32 {
+  @web.prefix(text, size, room, mono~)
 }
 
 ///|
-/// Clipping is a rectangle every later element is cut to, which in a document
-/// is a `clip-path` on each of them rather than a nesting of parents: the
-/// elements stay a flat list, so reusing them stays a matter of counting.
-pub impl @back.Backend for Html with fn push_clip(_self, rect) {
-  js_push_clip(rect.min.x, rect.min.y, rect.max.x, rect.max.y)
+/// Clip subsequent elements to this rectangle.
+pub fn Html::push_clip(_self : Html, rect : @moonmath.Rect) -> Unit {
+  js_push_clip(
+    rect.min().x.to_double(),
+    rect.min().y.to_double(),
+    rect.max().x.to_double(),
+    rect.max().y.to_double(),
+  )
 }
 
 ///|
 /// Undo the innermost clip.
-pub impl @back.Backend for Html with fn pop_clip(_self) {
+pub fn Html::pop_clip(_self : Html) -> Unit {
   js_pop_clip()
 }
 
 ///|
-/// A rectangle as one div, with the four corner radii it asks for.
-pub impl @back.Backend for Html with fn fill_rect(_self, rect, corner, color) {
+/// A rectangle as one div, with optional corner radius.
+pub fn Html::fill_rect(
+  _self : Html,
+  rect : @moonmath.Rect,
+  color : @moonrgba.Color,
+  radius~ : Double = 0.0,
+) -> Unit {
+  let (r, g, b, a) = rgba8(color)
   js_rect(
-    rect.min.x,
-    rect.min.y,
-    rect.width(),
-    rect.height(),
-    corner.nw,
-    corner.ne,
-    corner.se,
-    corner.sw,
-    0,
-    color.r,
-    color.g,
-    color.b,
-    color.a,
+    rect.min().x.to_double(),
+    rect.min().y.to_double(),
+    rect.width().to_double(),
+    rect.height().to_double(),
+    radius,
+    radius,
+    radius,
+    radius,
+    0.0,
+    r,
+    g,
+    b,
+    a,
   )
 }
 
 ///|
 /// A rectangle outlined inside its own box.
-pub impl @back.Backend for Html with fn stroke_rect(_self, rect, corner, stroke) {
+pub fn Html::stroke_rect(
+  _self : Html,
+  rect : @moonmath.Rect,
+  width : Double,
+  color : @moonrgba.Color,
+  radius~ : Double = 0.0,
+) -> Unit {
+  let (r, g, b, a) = rgba8(color)
   js_rect(
-    rect.min.x,
-    rect.min.y,
-    rect.width(),
-    rect.height(),
-    corner.nw,
-    corner.ne,
-    corner.se,
-    corner.sw,
-    stroke.width,
-    stroke.color.r,
-    stroke.color.g,
-    stroke.color.b,
-    stroke.color.a,
+    rect.min().x.to_double(),
+    rect.min().y.to_double(),
+    rect.width().to_double(),
+    rect.height().to_double(),
+    radius,
+    radius,
+    radius,
+    radius,
+    width,
+    r,
+    g,
+    b,
+    a,
   )
 }
 
 ///|
 /// A circle as one div with a round border.
-pub impl @back.Backend for Html with fn fill_circle(
-  _self,
-  centre,
-  radius,
-  color,
-) {
-  js_circle(centre.x, centre.y, radius, 0, color.r, color.g, color.b, color.a)
+pub fn Html::fill_circle(
+  _self : Html,
+  cx : Double,
+  cy : Double,
+  radius : Double,
+  color : @moonrgba.Color,
+) -> Unit {
+  let (r, g, b, a) = rgba8(color)
+  js_circle(cx, cy, radius, 0.0, r, g, b, a)
 }
 
 ///|
 /// A circle outlined inside its own box.
-pub impl @back.Backend for Html with fn stroke_circle(
-  _self,
-  centre,
-  radius,
-  stroke,
-) {
-  js_circle(
-    centre.x,
-    centre.y,
-    radius,
-    stroke.width,
-    stroke.color.r,
-    stroke.color.g,
-    stroke.color.b,
-    stroke.color.a,
-  )
+pub fn Html::stroke_circle(
+  _self : Html,
+  cx : Double,
+  cy : Double,
+  radius : Double,
+  width : Double,
+  color : @moonrgba.Color,
+) -> Unit {
+  let (r, g, b, a) = rgba8(color)
+  js_circle(cx, cy, radius, width, r, g, b, a)
 }
 
 ///|
 /// A path as one svg laid over the page.
-pub impl @back.Backend for Html with fn stroke_path(
-  _self,
-  points,
-  closed,
-  stroke,
-) {
+pub fn Html::stroke_path(
+  _self : Html,
+  points : Array[@moonmath.Vec2],
+  closed : Bool,
+  width : Double,
+  color : @moonrgba.Color,
+) -> Unit {
+  let (r, g, b, a) = rgba8(color)
   js_begin_path()
   for point in points {
-    js_point(point.x, point.y)
+    js_point(point.x.to_double(), point.y.to_double())
   }
-  js_end_path(
-    if closed {
-      1
-    } else {
-      0
-    },
-    stroke.width,
-    stroke.color.r,
-    stroke.color.g,
-    stroke.color.b,
-    stroke.color.a,
-    0,
-  )
+  js_end_path(if closed { 1 } else { 0 }, width, r, g, b, a, 0)
 }
 
 ///|
 /// A path filled as one svg polygon.
-pub impl @back.Backend for Html with fn fill_path(_self, points, color) {
+pub fn Html::fill_path(
+  _self : Html,
+  points : Array[@moonmath.Vec2],
+  color : @moonrgba.Color,
+) -> Unit {
+  let (r, g, b, a) = rgba8(color)
   js_begin_path()
   for point in points {
-    js_point(point.x, point.y)
+    js_point(point.x.to_double(), point.y.to_double())
   }
-  js_end_path(1, 0, color.r, color.g, color.b, color.a, 1)
+  js_end_path(1, 0.0, r, g, b, a, 1)
 }
 
 ///|
 /// A line of text as one div the browser lays out itself.
-pub impl @back.Backend for Html with fn fill_text(_self, at, text, font, color) {
-  js_text(
-    at.x,
-    at.y,
-    text,
-    font.size,
-    @web.mono(font),
-    color.r,
-    color.g,
-    color.b,
-    color.a,
-  )
+pub fn Html::fill_text(
+  _self : Html,
+  x : Double,
+  y : Double,
+  text : String,
+  size : Double,
+  color : @moonrgba.Color,
+  mono~ : Bool = false,
+) -> Unit {
+  let (r, g, b, a) = rgba8(color)
+  js_text(x, y, text, size, if mono { 1 } else { 0 }, r, g, b, a)
 }
 
 ///|
-pub extend Html with @back.Backend::{
-  measure,
-  pop_clip,
-  stroke_rect,
-  fill_text,
-  line_height,
-  measure_prefix,
-  fill_rect,
-  stroke_path,
-  push_clip,
-  fill_circle,
-  stroke_circle,
-  fill_path,
+/// Play a list of `@spec.DrawCmd`s into the DOM container.
+pub fn Html::play(self : Html, cmds : Array[@spec.DrawCmd]) -> Unit {
+  for cmd in cmds {
+    match cmd {
+      @spec.PushClip(rect) => self.push_clip(rect)
+      @spec.PopClip => self.pop_clip()
+      @spec.Rect(rect~, radius~, fill~, stroke~) => {
+        match fill {
+          Some(f) =>
+            match fill_color(f) {
+              Some(c) => self.fill_rect(rect, c, radius~)
+              None => ()
+            }
+          None => ()
+        }
+        match stroke {
+          Some(st) => self.stroke_rect(rect, st.width, st.color, radius~)
+          None => ()
+        }
+      }
+      @spec.Circle(cx~, cy~, r~, fill~, stroke~) => {
+        match fill {
+          Some(f) =>
+            match fill_color(f) {
+              Some(c) => self.fill_circle(cx, cy, r, c)
+              None => ()
+            }
+          None => ()
+        }
+        match stroke {
+          Some(st) => self.stroke_circle(cx, cy, r, st.width, st.color)
+          None => ()
+        }
+      }
+      @spec.Path(ops~, fill~, stroke~) => {
+        let pts : Array[@moonmath.Vec2] = []
+        let mut closed = false
+        for op in ops {
+          match op {
+            @spec.MoveTo(x, y) | @spec.LineTo(x, y) =>
+              pts.push(
+                @moonmath.Vec2::new(
+                  Float::from_double(x),
+                  Float::from_double(y),
+                ),
+              )
+            @spec.QuadTo(_, _, x, y) =>
+              pts.push(
+                @moonmath.Vec2::new(
+                  Float::from_double(x),
+                  Float::from_double(y),
+                ),
+              )
+            @spec.CubicTo(_, _, _, _, x, y) =>
+              pts.push(
+                @moonmath.Vec2::new(
+                  Float::from_double(x),
+                  Float::from_double(y),
+                ),
+              )
+            @spec.Close => closed = true
+          }
+        }
+        if pts.length() > 0 {
+          match fill {
+            Some(f) =>
+              match fill_color(f) {
+                Some(c) => self.fill_path(pts, c)
+                None => ()
+              }
+            None => ()
+          }
+          match stroke {
+            Some(st) => self.stroke_path(pts, closed, st.width, st.color)
+            None => ()
+          }
+        }
+      }
+      @spec.TextRun(x~, y~, text~, size~, font~, color~, ..) => {
+        let mono = font.contains("mono")
+        self.fill_text(x, y, text, size, color, mono~)
+      }
+      _ => ()
+    }
+  }
 }
+
+///|
+pub impl @spec.Backend for Html with fn name(_self) {
+  "moonpane/html"
+}
+
+///|
+pub impl @spec.Backend for Html with fn viewport(_self) {
+  @web.viewport()
+}
+
+///|
+pub impl @spec.Backend for Html with fn present(self, frame) {
+  self.begin(frame.background)
+  self.play(@lower.flatten(frame))
+  self.end()
+}
+
+///|
+pub extend Html with @spec.Backend::{name, viewport, present}
