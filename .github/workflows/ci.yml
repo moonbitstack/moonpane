@@ -41,10 +41,10 @@ jobs:
           moon update
 
       - name: moon check
-        run: moon check --target js --deny-warn
+        run: moon check --target all --deny-warn
 
       - name: moon build
-        run: moon build --target js
+        run: moon build --target all
 
       - name: moon test (js)
         run: moon test --target js -p moonbitstack/moonpane
@@ -55,7 +55,7 @@ jobs:
       - name: lint (fmt and interface are clean)
         run: |
           moon fmt
-          moon info --target js
+          moon info --target all
           git diff --exit-code
 
       - name: the skills are valid
