@@ -65,9 +65,9 @@
 
   <main class="sheet" id="main">
     <section class="subhead">
-      <p class="kicker" data-en="Catalogue · v0.3.1" data-zh="器物图谱 · v0.3.1">Catalogue · v0.3.1</p>
+      <p class="kicker" data-en="Catalogue · v0.4.0" data-zh="器物图谱 · v0.4.0">Catalogue · v0.4.0</p>
       <h1 class="incised"><span data-en="Every piece," data-zh="诸器尽录，">Every piece,</span> <em data-en="on one sheet." data-zh="同刻一板。">on one sheet.</em></h1>
-      <p class="lede" data-en="4 packages and 77 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build." data-zh="共 4 个子包、77 项公开声明，皆由 pkg.generated.mbti 与就近的文档注释读出。每次构建均自源码重生成此页。">4 packages and 77 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build.</p>
+      <p class="lede" data-en="5 packages and 85 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build." data-zh="共 5 个子包、85 项公开声明，皆由 pkg.generated.mbti 与就近的文档注释读出。每次构建均自源码重生成此页。">5 packages and 85 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build.</p>
     </section>
 
     <div class="catalogue">
@@ -75,7 +75,8 @@
         <h4 data-en="Packages" data-zh="子包">Packages</h4>
         <a href="#pkg-canvas" title="moonbitstack/moonpane/canvas">canvas <b>(27)</b></a>
         <a href="#pkg-html" title="moonbitstack/moonpane/html">html <b>(27)</b></a>
-        <a href="#pkg-surf" title="moonbitstack/moonpane/surf">surf <b>(11)</b></a>
+        <a href="#pkg-laws" title="moonbitstack/moonpane/laws">laws <b>(4)</b></a>
+        <a href="#pkg-surf" title="moonbitstack/moonpane/surf">surf <b>(15)</b></a>
         <a href="#pkg-web" title="moonbitstack/moonpane/web">web <b>(12)</b></a>
       </aside>
       <div>
@@ -300,15 +301,42 @@
             <pre class="decl-sig" data-nocheck>pub fn Html::viewport(Self) -&gt; @spec.Viewport</pre>
           </div>
         </section>
+        <section class="cabinet" data-pkg="moonbitstack/moonpane/laws" id="pkg-laws">
+          <div class="cabinet-head"><h2>moonbitstack/moonpane/laws</h2><span class="chip">4 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn clamp_alpha8(Int32) -&gt; Int32</pre>
+            <p class="decl-doc">Clamp an 8-bit alpha channel into `[0, 255]`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn clamp_caret_slot(Int32, Int32) -&gt; Int32</pre>
+            <p class="decl-doc">Clamp a visual caret slot index into `[0, count]`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn clamp_heading_level(Int32) -&gt; Int32</pre>
+            <p class="decl-doc">Clamp an HTML heading level into the valid `[1, 6]` range.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn selection_span(Int32, Int32) -&gt; Int32</pre>
+            <p class="decl-doc">Compute the non-negative character span length between `anchor` and `focus`.</p>
+          </div>
+        </section>
         <section class="cabinet" data-pkg="moonbitstack/moonpane/surf" id="pkg-surf">
-          <div class="cabinet-head"><h2>moonbitstack/moonpane/surf</h2><span class="chip">11 items</span></div>
+          <div class="cabinet-head"><h2>moonbitstack/moonpane/surf</h2><span class="chip">15 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn lower_text_selection(StringView, @spec.TextSelection, origin_x? : Double, origin_y? : Double, cell_width? : Double, line_height? : Double, rtl_base? : Bool, selection_color? : @moonrgba.Color, caret_color? : @moonrgba.Color) -&gt; Array[CanvasOp]</pre>
+            <p class="decl-doc">Lower a bidirectional `@spec.TextSelection` and caret into `CanvasOp`s.</p>
+          </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn parse_surf_events(String) -&gt; Array[@spec.Event]</pre>
             <p class="decl-doc">Parse browser wire event lines into unified `@spec.Event`s.</p>
           </div>
           <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn render_a11y_attrs(@spec.A11yNode, heading_level? : Int32) -&gt; String</pre>
+            <p class="decl-doc">Render WAI-ARIA attributes for a single `@spec.A11yNode`.</p>
+          </div>
+          <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn render_frame_html(@spec.Frame) -&gt; String</pre>
-            <p class="decl-doc">Render a `@spec.Frame` into semantic HTML5 markup.</p>
+            <p class="decl-doc">Render a `@spec.Frame` into semantic HTML5 markup with WAI-ARIA attributes.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub(all) enum CanvasOp {
@@ -316,6 +344,8 @@
   StrokeRect(x~ : Double, y~ : Double, w~ : Double, h~ : Double, width~ : Double, color~ : String)
   FillCircle(cx~ : Double, cy~ : Double, r~ : Double, color~ : String)
   DrawText(x~ : Double, y~ : Double, text~ : String, size~ : Double, color~ : String)
+  FillSelectionRect(x~ : Double, y~ : Double, w~ : Double, h~ : Double, rtl~ : Bool, color~ : String)
+  DrawCaret(x~ : Double, y~ : Double, h~ : Double, rtl~ : Bool, color~ : String)
 }</pre>
             <p class="decl-doc">Normalized Canvas2D draw operation lowered from `@spec.Frame`.</p>
           </div>
@@ -335,6 +365,10 @@
             <p class="decl-doc">A backend that lowers a frame to draw operations.</p>
           </div>
           <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn SurfCanvasBackend::present_selection(Self, StringView, @spec.TextSelection, origin_x? : Double, origin_y? : Double, cell_width? : Double, line_height? : Double, rtl_base? : Bool, selection_color? : @moonrgba.Color, caret_color? : @moonrgba.Color) -&gt; Unit</pre>
+            <p class="decl-doc">Lower and append bidi text selection highlights and caret onto this backend's op list.</p>
+          </div>
+          <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn SurfCanvasBackend::surface_handle(Self, selector? : String) -&gt; @spec.SurfaceHandle</pre>
             <p class="decl-doc">Zero-FFI surface descriptor for this Canvas2D backend.</p>
           </div>
@@ -342,8 +376,13 @@
             <pre class="decl-sig" data-nocheck>pub struct SurfHtmlBackend {
   vp : @spec.Viewport
   mut html : String
+  mut a11y : @spec.A11yTree?
 }</pre>
             <p class="decl-doc">Browser HTML5 DOM backend adapter implementing `@moonsurf.Backend`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn SurfHtmlBackend::last_a11y(Self) -&gt; @spec.A11yTree?</pre>
+            <p class="decl-doc">The accessibility tree extracted from the last frame presented.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn SurfHtmlBackend::last_html(Self) -&gt; String</pre>

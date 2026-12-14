@@ -127,6 +127,14 @@ test "a disabled control says so, and an enabled one does not" {
     @spec.SemanticNode::new("on", @spec.Button, box(), label="Go"),
   ])
   let markup = @surf.render_frame_html(frame)
-  assert_true(markup.contains("<button id=\"off\" disabled>Stop</button>"))
-  assert_true(markup.contains("<button id=\"on\">Go</button>"))
+  assert_true(
+    markup.contains(
+      "<button id=\"off\" role=\"button\" aria-label=\"Stop\" aria-disabled=\"true\" disabled>Stop</button>",
+    ),
+  )
+  assert_true(
+    markup.contains(
+      "<button id=\"on\" role=\"button\" aria-label=\"Go\">Go</button>",
+    ),
+  )
 }

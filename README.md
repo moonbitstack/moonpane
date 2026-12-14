@@ -138,7 +138,8 @@ built from.
 | `web` | the surface, its size and pixel ratio, text metrics, and the input queue |
 | `canvas` | a frame painted on a 2D context |
 | `html` | the same frame as elements in the document |
-| `surf` | `@moonsurf` adapters: `SurfHtmlBackend`, `SurfCanvasBackend`, `render_frame_html`, `parse_surf_events` |
+| `surf` | `@moonsurf` adapters: `SurfHtmlBackend`, `SurfCanvasBackend`, `render_frame_html`, `render_a11y_attrs`, `lower_text_selection`, `parse_surf_events` |
+| `laws` | formally verified heading-level, caret-slot, selection-span, and alpha-clamp laws |
 
 ## A frame through moonsurf
 
@@ -170,6 +171,14 @@ python -m http.server 8741
 Then open `http://127.0.0.1:8741/docs/`: the exhibit runs both surfaces of the
 same interface side by side, and `?html` on the demo page picks elements
 instead of a canvas.
+
+## Conformance
+
+`moonpane` verifies visual parity, accessibility semantics, and formal invariants across three gates:
+
+- **Canvas-vs-HTML Visual Parity (`scripts/check_browser.py`)**: launches headless Chrome against `src/examples/browser` across all four entry modes (`widgets-canvas`, `widgets-html`, `view-canvas`, `view-html`), verifying ink coverage, colour count, and cell-grid parity between Canvas2D and HTML5 DOM.
+- **ARIA & Bidi JS Conformance**: `moonpane/surf` verifies WAI-ARIA emission (`role`, `aria-label`, `aria-level`, `aria-disabled`, `aria-checked`, `aria-valuenow`, `aria-live`, announcement region) from `@spec.A11yTree` and bidirectional `TextSelection` / `DrawCaret` lowering on `js`.
+- **Formal Proofs (`moon prove src/laws`)**: `moonpane/laws` proves heading clamping, caret-slot bounds, selection span non-negativity, and alpha clamping via Z3.
 
 ## License
 

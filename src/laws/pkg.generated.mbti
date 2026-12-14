@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonpane/laws"
+
+// Values
+pub fn clamp_alpha8(Int32) -> Int32
+
+pub fn clamp_caret_slot(Int32, Int32) -> Int32
+
+pub fn clamp_heading_level(Int32) -> Int32
+
+pub fn selection_span(Int32, Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

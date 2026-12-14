@@ -32,4 +32,5 @@ try { @spec.Backend::present(surface, frame) } catch { _ => () }
 - `moonbitstack/moonpane/web`: shared browser surface, DPI, text metrics, and `@spec.Event` input queue (including IME preedit/commit).
 - `moonbitstack/moonpane/canvas`: 2D canvas renderer implementing `@spec.Backend` and `SurfaceHandle`.
 - `moonbitstack/moonpane/html`: DOM renderer (`div` / `svg` / selectable text rows) implementing `@spec.Backend` and `SurfaceHandle`.
-- `moonbitstack/moonpane/surf`: headless `moonsurf` adapters (`SurfHtmlBackend`, `SurfCanvasBackend`, `parse_surf_events`).
+- `moonbitstack/moonpane/surf`: headless `moonsurf` adapters (`SurfHtmlBackend`, `SurfCanvasBackend`, `render_frame_html` with WAI-ARIA attributes from `@spec.A11yTree`, `lower_text_selection` for bidi selection/caret `CanvasOp`s, and `parse_surf_events`).
+- `moonbitstack/moonpane/laws`: formally verified heading-level, caret-slot, selection-span, and alpha-clamp invariants (`moon prove src/laws`).

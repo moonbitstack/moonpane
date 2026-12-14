@@ -47,7 +47,14 @@ jobs:
         run: moon build --target all
 
       - name: moon test (js)
-        run: moon test --target js -p moonbitstack/moonpane
+        run: moon test --target js
+
+      - name: formal laws (moon prove)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends z3
+          moon prove src/laws
 
       - name: moon build (browser demo)
         run: moon build --target js src/examples/browser
@@ -103,3 +110,26 @@ jobs:
           name: browser-screenshots
           path: screenshots/
           if-no-files-found: warn
+
+  conformance:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit and z3
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends z3
+
+      - name: verify formal laws, JS conformance, and doc snippets
+        run: |
+          moon update
+          moon prove src/laws
+          moon test --target js
+          python3 scripts/check_snippets.py

@@ -21,10 +21,66 @@ fn css_color(c : @moonrgba.Color) -> String {
 }
 
 ///|
-fn render_sem_node(node : @spec.SemanticNode, sb : StringBuilder) -> Unit {
+/// Render WAI-ARIA attributes for a single `@spec.A11yNode`.
+pub fn render_a11y_attrs(
+  node : @spec.A11yNode,
+  heading_level~ : Int32 = 0,
+) -> String {
+  let sb = StringBuilder()
+  sb.write_string("role=\"\{esc_html(node.role)}\"")
+  if !node.name.is_empty() {
+    sb.write_string(" aria-label=\"\{esc_html(node.name)}\"")
+  }
+  if heading_level > 0 {
+    sb.write_string(" aria-level=\"\{heading_level}\"")
+  }
+  if node.state.disabled {
+    sb.write_string(" aria-disabled=\"true\"")
+  }
+  match node.state.checked {
+    Some(true) => sb.write_string(" aria-checked=\"true\"")
+    Some(false) => sb.write_string(" aria-checked=\"false\"")
+    None => ()
+  }
+  match node.state.expanded {
+    Some(true) => sb.write_string(" aria-expanded=\"true\"")
+    Some(false) => sb.write_string(" aria-expanded=\"false\"")
+    None => ()
+  }
+  if (node.role == "progressbar" || node.role == "slider") &&
+    !node.value.is_empty() {
+    sb.write_string(" aria-valuenow=\"\{esc_html(node.value)}\"")
+  }
+  if node.state.live_polite {
+    sb.write_string(" aria-live=\"polite\"")
+  }
+  sb.to_string()
+}
+
+///|
+fn render_sem_node(
+  node : @spec.SemanticNode,
+  a11y : @spec.A11yTree,
+  sb : StringBuilder,
+) -> Unit {
   let id_attr = esc_html(node.id)
   let label_esc = esc_html(node.label)
   let val_esc = esc_html(node.value)
+  let heading_level = match node.role {
+    @spec.Heading(level) =>
+      if level < 1 {
+        1
+      } else if level > 6 {
+        6
+      } else {
+        level
+      }
+    _ => 0
+  }
+  let aria_attr = match a11y.find(node.id) {
+    Some(an) => " " + render_a11y_attrs(an, heading_level~)
+    None => ""
+  }
   let style_parts : Array[String] = []
   match node.style.bg {
     Some(c) => style_parts.push("background:" + css_color(c))
@@ -53,30 +109,28 @@ fn render_sem_node(node : @spec.SemanticNode, sb : StringBuilder) -> Unit {
   match node.role {
     @spec.Button =>
       sb.write_string(
-        "<button id=\"\{id_attr}\"\{style_attr}\{disabled_attr}>\{label_esc}</button>",
+        "<button id=\"\{id_attr}\"\{aria_attr}\{style_attr}\{disabled_attr}>\{label_esc}</button>",
       )
     @spec.TextInput =>
       sb.write_string(
-        "<input id=\"\{id_attr}\" value=\"\{val_esc}\" placeholder=\"\{label_esc}\"\{style_attr}\{disabled_attr} />",
+        "<input id=\"\{id_attr}\" value=\"\{val_esc}\" placeholder=\"\{label_esc}\"\{aria_attr}\{style_attr}\{disabled_attr} />",
       )
     @spec.Checkbox => {
       let checked_attr = if node.checked { " checked" } else { "" }
       sb.write_string(
-        "<label id=\"\{id_attr}\"\{style_attr}><input type=\"checkbox\"\{checked_attr}\{disabled_attr} />\{label_esc}</label>",
+        "<label id=\"\{id_attr}\"\{aria_attr}\{style_attr}><input type=\"checkbox\"\{checked_attr}\{disabled_attr} />\{label_esc}</label>",
       )
     }
-    @spec.Heading(level) => {
-      let lvl = if level < 1 { 1 } else if level > 6 { 6 } else { level }
+    @spec.Heading(_) =>
       sb.write_string(
-        "<h\{lvl} id=\"\{id_attr}\"\{style_attr}>\{label_esc}</h\{lvl}>",
+        "<h\{heading_level} id=\"\{id_attr}\"\{aria_attr}\{style_attr}>\{label_esc}</h\{heading_level}>",
       )
-    }
     @spec.Text =>
       sb.write_string(
-        "<span id=\"\{id_attr}\"\{style_attr}>\{label_esc}</span>",
+        "<span id=\"\{id_attr}\"\{aria_attr}\{style_attr}>\{label_esc}</span>",
       )
     @spec.Separator | @spec.Custom("separator") =>
-      sb.write_string("<hr id=\"\{id_attr}\" />")
+      sb.write_string("<hr id=\"\{id_attr}\"\{aria_attr} />")
     @spec.Switch | @spec.Radio => {
       let checked_attr = if node.checked { " checked" } else { "" }
       let kind = match node.role {
@@ -84,23 +138,25 @@ fn render_sem_node(node : @spec.SemanticNode, sb : StringBuilder) -> Unit {
         _ => "checkbox"
       }
       sb.write_string(
-        "<label id=\"\{id_attr}\"\{style_attr}><input type=\"\{kind}\"\{checked_attr}\{disabled_attr} />\{label_esc}</label>",
+        "<label id=\"\{id_attr}\"\{aria_attr}\{style_attr}><input type=\"\{kind}\"\{checked_attr}\{disabled_attr} />\{label_esc}</label>",
       )
     }
     @spec.Link =>
       sb.write_string(
-        "<a id=\"\{id_attr}\" href=\"\{val_esc}\"\{style_attr}>\{label_esc}</a>",
+        "<a id=\"\{id_attr}\" href=\"\{val_esc}\"\{aria_attr}\{style_attr}>\{label_esc}</a>",
       )
     @spec.Progress =>
       sb.write_string(
-        "<progress id=\"\{id_attr}\" value=\"\{val_esc}\" max=\"1\"\{style_attr}>\{label_esc}</progress>",
+        "<progress id=\"\{id_attr}\" value=\"\{val_esc}\" max=\"1\"\{aria_attr}\{style_attr}>\{label_esc}</progress>",
       )
     @spec.TextArea =>
       sb.write_string(
-        "<textarea id=\"\{id_attr}\" placeholder=\"\{label_esc}\"\{style_attr}\{disabled_attr}>\{val_esc}</textarea>",
+        "<textarea id=\"\{id_attr}\" placeholder=\"\{label_esc}\"\{aria_attr}\{style_attr}\{disabled_attr}>\{val_esc}</textarea>",
       )
     @spec.Select => {
-      sb.write_string("<select id=\"\{id_attr}\"\{style_attr}\{disabled_attr}>")
+      sb.write_string(
+        "<select id=\"\{id_attr}\"\{aria_attr}\{style_attr}\{disabled_attr}>",
+      )
       if !val_esc.is_empty() {
         sb.write_string("<option selected>\{val_esc}</option>")
       }
@@ -108,35 +164,37 @@ fn render_sem_node(node : @spec.SemanticNode, sb : StringBuilder) -> Unit {
     }
     @spec.Badge =>
       sb.write_string(
-        "<span id=\"\{id_attr}\" class=\"badge\"\{style_attr}>\{label_esc}</span>",
+        "<span id=\"\{id_attr}\" class=\"badge\"\{aria_attr}\{style_attr}>\{label_esc}</span>",
       )
     @spec.Panel => {
-      sb.write_string("<section id=\"\{id_attr}\"\{style_attr}>")
+      sb.write_string("<section id=\"\{id_attr}\"\{aria_attr}\{style_attr}>")
       if !label_esc.is_empty() {
         sb.write_string("<h3>\{label_esc}</h3>")
       }
       for child in node.children {
-        render_sem_node(child, sb)
+        render_sem_node(child, a11y, sb)
       }
       sb.write_string("</section>")
     }
     @spec.Modal => {
-      sb.write_string("<dialog id=\"\{id_attr}\" open\{style_attr}>")
+      sb.write_string(
+        "<dialog id=\"\{id_attr}\" open\{aria_attr}\{style_attr}>",
+      )
       if !label_esc.is_empty() {
         sb.write_string("<h3>\{label_esc}</h3>")
       }
       for child in node.children {
-        render_sem_node(child, sb)
+        render_sem_node(child, a11y, sb)
       }
       sb.write_string("</dialog>")
     }
     _ => {
-      sb.write_string("<div id=\"\{id_attr}\"\{style_attr}>")
+      sb.write_string("<div id=\"\{id_attr}\"\{aria_attr}\{style_attr}>")
       if !label_esc.is_empty() {
         sb.write_string("<span>\{label_esc}</span>")
       }
       for child in node.children {
-        render_sem_node(child, sb)
+        render_sem_node(child, a11y, sb)
       }
       sb.write_string("</div>")
     }
@@ -144,13 +202,20 @@ fn render_sem_node(node : @spec.SemanticNode, sb : StringBuilder) -> Unit {
 }
 
 ///|
-/// Render a `@spec.Frame` into semantic HTML5 markup.
+/// Render a `@spec.Frame` into semantic HTML5 markup with WAI-ARIA attributes.
 pub fn render_frame_html(frame : @spec.Frame) -> String {
   let sb = StringBuilder()
+  let a11y = @spec.A11yTree::from_frame(frame)
   let bg = css_color(frame.background)
-  sb.write_string("<div class=\"moonsurf-root\" style=\"background:\{bg}\">")
+  let root_label = match frame.title {
+    Some(t) => if t.is_empty() { "" } else { " aria-label=\"\{esc_html(t)}\"" }
+    None => ""
+  }
+  sb.write_string(
+    "<div class=\"moonsurf-root\" role=\"application\"\{root_label} style=\"background:\{bg}\">",
+  )
   for node in frame.semantic {
-    render_sem_node(node, sb)
+    render_sem_node(node, a11y, sb)
   }
   match frame.cells {
     Some(grid) => {
@@ -171,6 +236,12 @@ pub fn render_frame_html(frame : @spec.Frame) -> String {
     }
     None => ()
   }
+  if !a11y.announcements.is_empty() {
+    let joined = esc_html(a11y.announcements.join(" "))
+    sb.write_string(
+      "<div class=\"moonsurf-live\" role=\"status\" aria-live=\"polite\">\{joined}</div>",
+    )
+  }
   sb.write_string("</div>")
   sb.to_string()
 }
@@ -180,12 +251,13 @@ pub fn render_frame_html(frame : @spec.Frame) -> String {
 pub struct SurfHtmlBackend {
   vp : @spec.Viewport
   mut html : String
+  mut a11y : @spec.A11yTree?
 }
 
 ///|
 /// A markup backend for a viewport of this size.
 pub fn SurfHtmlBackend::new(vp : @spec.Viewport) -> SurfHtmlBackend {
-  { vp, html: "", }
+  { vp, html: "", a11y: None, }
 }
 
 ///|
@@ -204,6 +276,12 @@ pub fn SurfHtmlBackend::last_html(self : SurfHtmlBackend) -> String {
 }
 
 ///|
+/// The accessibility tree extracted from the last frame presented.
+pub fn SurfHtmlBackend::last_a11y(self : SurfHtmlBackend) -> @spec.A11yTree? {
+  self.a11y
+}
+
+///|
 /// Which backend this is, for a frame that reports its host.
 pub impl @spec.Backend for SurfHtmlBackend with fn name(_self) {
   "moonpane/surf-html"
@@ -218,6 +296,7 @@ pub impl @spec.Backend for SurfHtmlBackend with fn viewport(self) {
 ///|
 /// Take the frame and write it out as markup.
 pub impl @spec.Backend for SurfHtmlBackend with fn present(self, frame) {
+  self.a11y = Some(@spec.A11yTree::from_frame(frame))
   self.html = render_frame_html(frame)
 }
 
@@ -242,6 +321,15 @@ pub(all) enum CanvasOp {
     size~ : Double,
     color~ : String,
   )
+  FillSelectionRect(
+    x~ : Double,
+    y~ : Double,
+    w~ : Double,
+    h~ : Double,
+    rtl~ : Bool,
+    color~ : String,
+  )
+  DrawCaret(x~ : Double, y~ : Double, h~ : Double, rtl~ : Bool, color~ : String)
 }
 
 ///|
@@ -327,7 +415,163 @@ pub impl @spec.Backend for SurfCanvasBackend with fn present(self, frame) {
       _ => ()
     }
   }
+  match frame.ime_cursor_rect {
+    Some(rect) =>
+      out.push(
+        DrawCaret(
+          x=rect.min().x.to_double(),
+          y=rect.min().y.to_double(),
+          h=rect.height().to_double(),
+          rtl=false,
+          color="rgba(248,250,252,1)",
+        ),
+      )
+    None => ()
+  }
   self.ops = out
+}
+
+///|
+/// Lower a bidirectional `@spec.TextSelection` and caret into `CanvasOp`s.
+pub fn lower_text_selection(
+  text : StringView,
+  sel : @spec.TextSelection,
+  origin_x~ : Double = 0.0,
+  origin_y~ : Double = 0.0,
+  cell_width~ : Double = 8.0,
+  line_height~ : Double = 16.0,
+  rtl_base~ : Bool = false,
+  selection_color~ : @moonrgba.Color = @moonrgba.Color::rgb(
+    59,
+    130,
+    246,
+    alpha=0.35,
+  ),
+  caret_color~ : @moonrgba.Color = @moonrgba.Color::rgb(248, 250, 252),
+) -> Array[CanvasOp] {
+  let ops : Array[CanvasOp] = []
+  let sel_css = css_color(selection_color)
+  let rects = @spec.selection_rects(
+    text,
+    sel,
+    origin_x~,
+    origin_y~,
+    cell_width~,
+    line_height~,
+    rtl_base~,
+  )
+  for r in rects {
+    ops.push(
+      FillSelectionRect(
+        x=r.x,
+        y=r.y,
+        w=r.width,
+        h=r.height,
+        rtl=r.rtl,
+        color=sel_css,
+      ),
+    )
+  }
+  let order = @spec.logical_to_visual_order(text, rtl_base~)
+  let spans = @spec.bidi_spans(text, rtl_base~)
+  let is_rtl_char = fn(logical_idx : Int32) -> Bool {
+    for sp in spans {
+      if logical_idx >= sp.start && logical_idx < sp.stop {
+        return sp.rtl
+      }
+    }
+    rtl_base
+  }
+  let n = order.length()
+  let (caret_x, caret_rtl) = if n == 0 || cell_width <= 0.0 {
+    (origin_x, rtl_base)
+  } else {
+    let off = sel.focus.offset
+    if off <= 0 {
+      let mut vis = 0
+      for i in 0..<n {
+        if order[i] == 0 {
+          vis = i
+          break
+        }
+      }
+      let rtl = is_rtl_char(0)
+      let slot = if rtl { vis + 1 } else { vis }
+      (origin_x + slot.to_double() * cell_width, rtl)
+    } else if off >= n {
+      let mut vis = n - 1
+      for i in 0..<n {
+        if order[i] == n - 1 {
+          vis = i
+          break
+        }
+      }
+      let rtl = is_rtl_char(n - 1)
+      let slot = if rtl { vis } else { vis + 1 }
+      (origin_x + slot.to_double() * cell_width, rtl)
+    } else {
+      let mut vis = 0
+      for i in 0..<n {
+        if order[i] == off {
+          vis = i
+          break
+        }
+      }
+      let rtl = is_rtl_char(off)
+      let slot = match (rtl, sel.focus.affinity) {
+        (false, @spec.Downstream) => vis
+        (false, @spec.Upstream) => vis + 1
+        (true, @spec.Downstream) => vis + 1
+        (true, @spec.Upstream) => vis
+      }
+      (origin_x + slot.to_double() * cell_width, rtl)
+    }
+  }
+  ops.push(
+    DrawCaret(
+      x=caret_x,
+      y=origin_y,
+      h=line_height,
+      rtl=caret_rtl,
+      color=css_color(caret_color),
+    ),
+  )
+  ops
+}
+
+///|
+/// Lower and append bidi text selection highlights and caret onto this backend's op list.
+pub fn SurfCanvasBackend::present_selection(
+  self : SurfCanvasBackend,
+  text : StringView,
+  sel : @spec.TextSelection,
+  origin_x~ : Double = 0.0,
+  origin_y~ : Double = 0.0,
+  cell_width~ : Double = 8.0,
+  line_height~ : Double = 16.0,
+  rtl_base~ : Bool = false,
+  selection_color~ : @moonrgba.Color = @moonrgba.Color::rgb(
+    59,
+    130,
+    246,
+    alpha=0.35,
+  ),
+  caret_color~ : @moonrgba.Color = @moonrgba.Color::rgb(248, 250, 252),
+) -> Unit {
+  let extra = lower_text_selection(
+    text,
+    sel,
+    origin_x~,
+    origin_y~,
+    cell_width~,
+    line_height~,
+    rtl_base~,
+    selection_color~,
+    caret_color~,
+  )
+  for op in extra {
+    self.ops.push(op)
+  }
 }
 
 ///|

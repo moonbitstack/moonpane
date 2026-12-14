@@ -3,11 +3,16 @@ package "moonbitstack/moonpane/surf"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonrgba",
   "moonbitstack/moonsurf/spec",
 }
 
 // Values
+pub fn lower_text_selection(StringView, @spec.TextSelection, origin_x? : Double, origin_y? : Double, cell_width? : Double, line_height? : Double, rtl_base? : Bool, selection_color? : @moonrgba.Color, caret_color? : @moonrgba.Color) -> Array[CanvasOp]
+
 pub fn parse_surf_events(String) -> Array[@spec.Event]
+
+pub fn render_a11y_attrs(@spec.A11yNode, heading_level? : Int32) -> String
 
 pub fn render_frame_html(@spec.Frame) -> String
 
@@ -20,6 +25,8 @@ pub(all) enum CanvasOp {
   StrokeRect(x~ : Double, y~ : Double, w~ : Double, h~ : Double, width~ : Double, color~ : String)
   FillCircle(cx~ : Double, cy~ : Double, r~ : Double, color~ : String)
   DrawText(x~ : Double, y~ : Double, text~ : String, size~ : Double, color~ : String)
+  FillSelectionRect(x~ : Double, y~ : Double, w~ : Double, h~ : Double, rtl~ : Bool, color~ : String)
+  DrawCaret(x~ : Double, y~ : Double, h~ : Double, rtl~ : Bool, color~ : String)
 }
 
 pub struct SurfCanvasBackend {
@@ -28,13 +35,16 @@ pub struct SurfCanvasBackend {
 }
 pub fn SurfCanvasBackend::last_ops(Self) -> Array[CanvasOp]
 pub fn SurfCanvasBackend::new(@spec.Viewport) -> Self
+pub fn SurfCanvasBackend::present_selection(Self, StringView, @spec.TextSelection, origin_x? : Double, origin_y? : Double, cell_width? : Double, line_height? : Double, rtl_base? : Bool, selection_color? : @moonrgba.Color, caret_color? : @moonrgba.Color) -> Unit
 pub fn SurfCanvasBackend::surface_handle(Self, selector? : String) -> @spec.SurfaceHandle
 pub impl @spec.Backend for SurfCanvasBackend
 
 pub struct SurfHtmlBackend {
   vp : @spec.Viewport
   mut html : String
+  mut a11y : @spec.A11yTree?
 }
+pub fn SurfHtmlBackend::last_a11y(Self) -> @spec.A11yTree?
 pub fn SurfHtmlBackend::last_html(Self) -> String
 pub fn SurfHtmlBackend::new(@spec.Viewport) -> Self
 pub fn SurfHtmlBackend::surface_handle(Self, selector? : String) -> @spec.SurfaceHandle
