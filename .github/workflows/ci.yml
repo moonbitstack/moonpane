@@ -46,8 +46,8 @@ jobs:
       - name: moon build
         run: moon build --target all
 
-      - name: moon test (js)
-        run: moon test --target js
+      - name: moon test (all backends)
+        run: moon test --target all
 
       - name: formal laws (moon prove)
         if: runner.os == 'Linux'
@@ -131,5 +131,5 @@ jobs:
         run: |
           moon update
           moon prove src/laws
-          moon test --target js
+          moon test --target all
           python3 scripts/check_snippets.py
