@@ -4,6 +4,8 @@ package "moonbitstack/moonpane/web"
 import {
   "moonbitstack/moonmath",
   "moonbitstack/moonsurf/spec",
+  "moonbitstack/moonsync",
+  "moonbitstack/moonsync/chan",
 }
 
 // Values
@@ -34,6 +36,21 @@ pub fn viewport(theme? : @spec.ThemeMode) -> @spec.Viewport
 // Errors
 
 // Types and methods
+pub struct EventBus[T] {
+  queue : @chan.Mpmc[T]
+  frame_watch : @chan.Watch[Int64]
+  mut frame_seq : Int64
+  cancel : @moonsync.CancelToken
+}
+pub fn[T] EventBus::cancel(Self[T]) -> Unit
+pub fn[T] EventBus::drain(Self[T], max? : Int32) -> Array[T]
+pub fn[T] EventBus::emit(Self[T], T) -> Bool
+pub fn[T] EventBus::frame(Self[T]) -> Int64
+pub fn[T] EventBus::is_cancelled(Self[T]) -> Bool
+pub fn[T] EventBus::new(capacity? : Int32) -> Self[T]
+pub fn[T] EventBus::subscribe_frame(Self[T]) -> @chan.WatchRx[Int64]
+pub fn[T] EventBus::tick_frame(Self[T]) -> Int64
+pub impl[T] @moonsync.Closable for EventBus[T]
 
 // Type aliases
 

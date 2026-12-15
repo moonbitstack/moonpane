@@ -3,4 +3,6 @@ supported_targets = "js"
 import {
   "moonbitstack/moonmath",
   "moonbitstack/moonsurf/spec",
+  "moonbitstack/moonsync",
+  "moonbitstack/moonsync/chan",
 }

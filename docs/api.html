@@ -65,9 +65,9 @@
 
   <main class="sheet" id="main">
     <section class="subhead">
-      <p class="kicker" data-en="Catalogue · v0.4.0" data-zh="器物图谱 · v0.4.0">Catalogue · v0.4.0</p>
+      <p class="kicker" data-en="Catalogue · v0.4.1" data-zh="器物图谱 · v0.4.1">Catalogue · v0.4.1</p>
       <h1 class="incised"><span data-en="Every piece," data-zh="诸器尽录，">Every piece,</span> <em data-en="on one sheet." data-zh="同刻一板。">on one sheet.</em></h1>
-      <p class="lede" data-en="5 packages and 85 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build." data-zh="共 5 个子包、85 项公开声明，皆由 pkg.generated.mbti 与就近的文档注释读出。每次构建均自源码重生成此页。">5 packages and 85 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build.</p>
+      <p class="lede" data-en="5 packages and 94 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build." data-zh="共 5 个子包、94 项公开声明，皆由 pkg.generated.mbti 与就近的文档注释读出。每次构建均自源码重生成此页。">5 packages and 94 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build.</p>
     </section>
 
     <div class="catalogue">
@@ -77,7 +77,7 @@
         <a href="#pkg-html" title="moonbitstack/moonpane/html">html <b>(27)</b></a>
         <a href="#pkg-laws" title="moonbitstack/moonpane/laws">laws <b>(4)</b></a>
         <a href="#pkg-surf" title="moonbitstack/moonpane/surf">surf <b>(15)</b></a>
-        <a href="#pkg-web" title="moonbitstack/moonpane/web">web <b>(12)</b></a>
+        <a href="#pkg-web" title="moonbitstack/moonpane/web">web <b>(21)</b></a>
       </aside>
       <div>
         <input class="search" id="catalogue-search" type="search" placeholder="Filter declarations by name..." data-placeholder-en="Filter declarations by name..." data-placeholder-zh="按名称筛选声明…" aria-label="Filter declarations by name" />
@@ -398,7 +398,7 @@
           </div>
         </section>
         <section class="cabinet" data-pkg="moonbitstack/moonpane/web" id="pkg-web">
-          <div class="cabinet-head"><h2>moonbitstack/moonpane/web</h2><span class="chip">12 items</span></div>
+          <div class="cabinet-head"><h2>moonbitstack/moonpane/web</h2><span class="chip">21 items</span></div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn attach(String) -&gt; Unit</pre>
             <p class="decl-doc">What every browser backend needs before it can draw anything: the surface's size, the text metrics, and the input coming the other way.</p>
@@ -446,6 +446,47 @@
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn viewport(theme? : @spec.ThemeMode) -&gt; @spec.Viewport</pre>
             <p class="decl-doc">Current browser surface viewport described for `@spec.App`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct EventBus[T] {
+  queue : @chan.Mpmc[T]
+  frame_watch : @chan.Watch[Int64]
+  mut frame_seq : Int64
+  cancel : @moonsync.CancelToken
+}</pre>
+            <p class="decl-doc">Browser event bus combining a bounded MPMC queue, monotonic frame Watch, and CancelToken.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn[T] EventBus::cancel(Self[T]) -&gt; Unit</pre>
+            <p class="decl-doc">Cancel the bus and close its underlying queue.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn[T] EventBus::drain(Self[T], max? : Int32) -&gt; Array[T]</pre>
+            <p class="decl-doc">Drain up to `max` queued events in FIFO order.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn[T] EventBus::emit(Self[T], T) -&gt; Bool</pre>
+            <p class="decl-doc">Enqueue an event if not cancelled/closed/full.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn[T] EventBus::frame(Self[T]) -&gt; Int64</pre>
+            <p class="decl-doc">Return the latest frame number.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn[T] EventBus::is_cancelled(Self[T]) -&gt; Bool</pre>
+            <p class="decl-doc">Return whether the bus has been cancelled.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn[T] EventBus::new(capacity? : Int32) -&gt; Self[T]</pre>
+            <p class="decl-doc">Create a new `EventBus` with optional queue `capacity`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn[T] EventBus::subscribe_frame(Self[T]) -&gt; @chan.WatchRx[Int64]</pre>
+            <p class="decl-doc">Subscribe to frame-clock updates.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn[T] EventBus::tick_frame(Self[T]) -&gt; Int64</pre>
+            <p class="decl-doc">Advance the frame clock by one tick, notifying Watch subscribers.</p>
           </div>
         </section>
       </div>
