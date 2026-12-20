@@ -1,6 +1,6 @@
 name = "moonbitstack/moonpane"
 
-version = "0.4.2"
+version = "0.4.3"
 
 readme = "README.md"
 
@@ -40,10 +40,10 @@ description = "Browser Canvas2D and HTML5 DOM host for moonsurf."
 preferred_target = "js"
 
 import {
-  "moonbitstack/moonsurf@0.1.3",
+  "moonbitstack/moonsurf@0.1.4",
   "moonbitstack/moonrgba@0.2.3",
   "moonbitstack/moonmath@0.4.1",
-  "moonbitstack/moonsync@0.1.1",
+  "moonbitstack/moonsync@0.2.0",
 }
 
 source = "src"
