@@ -6,7 +6,7 @@ on:
     branches:
       - master
   schedule:
-    - cron: "27 2 1,16 * *"
+    - cron: "45 20 1,16 * *"
   workflow_dispatch:
 
 jobs:
