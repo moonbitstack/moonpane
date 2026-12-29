@@ -10,7 +10,7 @@ pub struct Html {
 
 ///|
 /// Take over the element with this id and draw into it.
-pub fn Html::new(id~ : String = "moonpane") -> Html {
+pub fn Html::new(id~ : String = "moonegui") -> Html {
   @web.attach(id)
   js_html_init(id)
   { id, reconciler: Reconciler::new(), }
