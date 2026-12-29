@@ -69,3 +69,138 @@ pub fn clamp_alpha8(
     alpha
   }
 }
+
+///|
+/// Compute a positive physical canvas backing extent from logical size and
+/// DPR scaled by 100 (`scale_x100 >= 100` represents `dpr >= 1.0`).
+pub fn dpr_backing_extent(
+  logical : Int32,
+  scale_x100 : Int32,
+) -> Int32 where {
+  proof_require: logical >= 1 &&
+  logical <= 16384 &&
+  scale_x100 >= 100 &&
+  scale_x100 <= 800,
+  proof_ensure: r => r >= logical,
+} {
+  let prod = logical * scale_x100
+  let rounded = (prod + 50) / 100
+  if rounded < logical {
+    logical
+  } else {
+    rounded
+  }
+}
+
+///|
+/// Clamp an LIS reconciliation index into `[0, len - 1]` for non-empty lists.
+pub fn lis_index_bound(
+  idx : Int32,
+  len : Int32,
+) -> Int32 where {
+  proof_require: len > 0,
+  proof_ensure: r => r >= 0 && r < len,
+} {
+  if idx < 0 {
+    0
+  } else if idx >= len {
+    len - 1
+  } else {
+    idx
+  }
+}
+
+///|
+/// Adjust a UTF-16 split offset so it never lands inside a low surrogate
+/// (`0xDC00..0xDFFF`).
+pub fn surrogate_split_safe(
+  mid : Int32,
+  code_unit : Int32,
+) -> Int32 where {
+  proof_require: mid >= 1 && code_unit >= 0 && code_unit <= 65535,
+  proof_ensure: r => r >= 0 && r <= mid,
+} {
+  if code_unit >= 56320 && code_unit <= 57343 {
+    mid - 1
+  } else {
+    mid
+  }
+}
+
+///|
+/// Compute a non-negative CSS `inset()` edge offset.
+pub fn clip_inset_edge(
+  edge : Int32,
+) -> Int32 where {
+  proof_ensure: r => r >= 0,
+} {
+  if edge < 0 {
+    0
+  } else {
+    edge
+  }
+}
+
+///|
+/// Clamp PointerEvent pressure quantized to `[0, 1000]`.
+pub fn clamp_pressure_x1000(
+  pressure : Int32,
+) -> Int32 where {
+  proof_ensure: r => r >= 0 && r <= 1000,
+} {
+  if pressure < 0 {
+    0
+  } else if pressure > 1000 {
+    1000
+  } else {
+    pressure
+  }
+}
+
+///|
+/// Clamp a browser history stack cursor into `[0, len - 1]` for non-empty stacks.
+pub fn history_cursor_bound(
+  cursor : Int32,
+  len : Int32,
+) -> Int32 where {
+  proof_require: len > 0,
+  proof_ensure: r => r >= 0 && r < len,
+} {
+  if cursor < 0 {
+    0
+  } else if cursor >= len {
+    len - 1
+  } else {
+    cursor
+  }
+}
+
+///|
+/// Normalize an IME preedit range stop so that `start <= stop <= len`.
+pub fn ime_range_end(
+  start : Int32,
+  stop : Int32,
+  len : Int32,
+) -> Int32 where {
+  proof_require: len >= 0 && start >= 0 && start <= len,
+  proof_ensure: r => r >= start && r <= len,
+} {
+  let clamped = if stop < start { start } else { stop }
+  if clamped > len {
+    len
+  } else {
+    clamped
+  }
+}
+
+///|
+/// Compute the bounded count of DOM moves when `kept` nodes stay in LIS order.
+pub fn patch_move_count(
+  total : Int32,
+  kept : Int32,
+) -> Int32 where {
+  proof_require: total >= 0 && kept >= 0 && kept <= total,
+  proof_ensure: r => r >= 0 && r <= total,
+} {
+  total - kept
+}

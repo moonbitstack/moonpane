@@ -2,6 +2,7 @@
 package "moonbitstack/moonpane/canvas"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonmath",
   "moonbitstack/moonrgba",
   "moonbitstack/moonsurf/spec",
@@ -10,6 +11,10 @@ import {
 // Values
 pub fn now() -> Double
 
+pub fn supports_offscreen() -> Bool
+
+pub fn supports_webgpu() -> Bool
+
 // Errors
 
 // Types and methods
@@ -17,6 +22,7 @@ pub struct Canvas {
   id : String
 }
 pub fn Canvas::clear(Self, @moonrgba.Color) -> Unit
+pub fn Canvas::dispose(Self) -> Unit
 pub fn Canvas::fill_circle(Self, Double, Double, Double, @moonrgba.Color) -> Unit
 pub fn Canvas::fill_path(Self, Array[@moonmath.Vec2], @moonrgba.Color) -> Unit
 pub fn Canvas::fill_rect(Self, @moonmath.Rect, @moonrgba.Color, radius? : Double) -> Unit
@@ -31,8 +37,10 @@ pub fn Canvas::new(id? : String) -> Self
 pub fn Canvas::pixels(Self) -> Double
 pub fn Canvas::play(Self, Array[@spec.DrawCmd]) -> Unit
 pub fn Canvas::pop_clip(Self) -> Unit
+pub fn Canvas::pop_transform(Self) -> Unit
 pub fn Canvas::present(Self, @spec.Frame) -> Unit raise @spec.Refused
 pub fn Canvas::push_clip(Self, @moonmath.Rect) -> Unit
+pub fn Canvas::push_transform(Self, Double, Double, Double, Double, Double, Double) -> Unit
 pub fn Canvas::raw(Self, Double, Double, theme? : @spec.ThemeMode) -> @spec.RawInput
 pub fn Canvas::size(Self) -> @moonmath.Rect
 pub fn Canvas::stroke_circle(Self, Double, Double, Double, Double, @moonrgba.Color) -> Unit
@@ -42,6 +50,27 @@ pub fn Canvas::surface_handle(Self) -> @spec.SurfaceHandle
 pub fn Canvas::unlisten(Self) -> Unit
 pub fn Canvas::viewport(Self) -> @spec.Viewport
 pub impl @spec.Backend for Canvas
+
+pub struct OffscreenBridge {
+  id : String
+  mut state : WorkerState
+  mut format : String
+}
+pub fn OffscreenBridge::configure_gpu(Self, format? : String) -> Bool
+pub fn OffscreenBridge::dispose(Self) -> Unit
+pub fn OffscreenBridge::gpu_format(Self) -> String
+pub fn OffscreenBridge::new(String) -> Self
+pub fn OffscreenBridge::state(Self) -> WorkerState
+pub fn OffscreenBridge::surface_handle(Self) -> @spec.SurfaceHandle
+pub fn OffscreenBridge::transfer(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WorkerState {
+  MainThread
+  Transferred
+  WebGpuReady
+  Disposed
+}
 
 // Type aliases
 

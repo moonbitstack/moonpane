@@ -2,17 +2,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// A backend that draws a frame as elements in the document.
+/// A backend that draws a frame as elements in a per-instance DOM container.
 pub struct Html {
   id : String
+  reconciler : Reconciler
 }
 
 ///|
 /// Take over the element with this id and draw into it.
-pub fn Html::new(id~ : String = "moonegui") -> Html {
+pub fn Html::new(id~ : String = "moonpane") -> Html {
   @web.attach(id)
-  js_html_init()
-  { id, }
+  js_html_init(id)
+  { id, reconciler: Reconciler::new(), }
 }
 
 ///|
@@ -29,8 +30,8 @@ pub fn Html::surface_handle(self : Html) -> @spec.SurfaceHandle {
 
 ///|
 /// How large the surface is, in logical pixels.
-pub fn Html::size(_self : Html) -> @moonmath.Rect {
-  @web.size()
+pub fn Html::size(self : Html) -> @moonmath.Rect {
+  @web.slot_size(self.id)
 }
 
 ///|
@@ -42,69 +43,62 @@ fn rgba8(c : @moonrgba.Color) -> (Int32, Int32, Int32, Int32) {
 }
 
 ///|
-fn fill_color(fill : @spec.Fill) -> @moonrgba.Color? {
-  match fill {
-    @spec.Solid(c) => Some(c)
-    @spec.LinearGradient(stops~, ..) =>
-      if stops.length() > 0 {
-        Some(stops[0].color)
-      } else {
-        None
-      }
-  }
-}
-
-///|
 /// Start a frame: every element from the frame before is offered for reuse.
-pub fn Html::begin(_self : Html, color : @moonrgba.Color) -> Unit {
+pub fn Html::begin(self : Html, color : @moonrgba.Color) -> Unit {
   let (r, g, b, a) = rgba8(color)
-  js_begin(r, g, b, a)
+  js_begin(self.id, r, g, b, a)
 }
 
 ///|
 /// Finish a frame: whatever was not reused is taken out of the document.
-pub fn Html::end(_self : Html) -> Unit {
-  js_end()
+pub fn Html::end(self : Html) -> Unit {
+  js_end(self.id)
 }
 
 ///|
 /// Start listening for input.
-pub fn Html::listen(_self : Html) -> Unit {
-  @web.listen()
+pub fn Html::listen(self : Html) -> Unit {
+  @web.slot_listen(self.id)
 }
 
 ///|
 /// Stop listening.
-pub fn Html::unlisten(_self : Html) -> Unit {
-  @web.unlisten()
+pub fn Html::unlisten(self : Html) -> Unit {
+  @web.slot_unlisten(self.id)
+}
+
+///|
+/// Detach listeners, observers, and guards for this container slot.
+pub fn Html::dispose(self : Html) -> Unit {
+  @web.detach(self.id)
 }
 
 ///|
 /// Everything that happened since the last frame.
 pub fn Html::raw(
-  _self : Html,
+  self : Html,
   time : Double,
   dt : Double,
   theme~ : @spec.ThemeMode = Dark,
 ) -> @spec.RawInput {
-  @web.raw(time, dt, theme~)
+  @web.slot_raw(self.id, time, dt, theme~)
 }
 
 ///|
 /// How many elements the last frame left in the document.
-pub fn Html::count(_self : Html) -> Int32 {
-  js_count()
+pub fn Html::count(self : Html) -> Int32 {
+  js_count(self.id)
 }
 
 ///|
 /// How much room a string takes in this font size.
 pub fn Html::measure(
-  _self : Html,
+  self : Html,
   text : String,
   size : Double,
   mono~ : Bool = false,
 ) -> @moonmath.Vec2 {
-  @web.measure(text, size, mono~)
+  @web.slot_measure(self.id, text, size, mono~)
 }
 
 ///|
@@ -116,19 +110,20 @@ pub fn Html::line_height(_self : Html, size : Double) -> Double {
 ///|
 /// The longest prefix of a string that fits in this width.
 pub fn Html::measure_prefix(
-  _self : Html,
+  self : Html,
   text : String,
   size : Double,
   room : Double,
   mono~ : Bool = false,
 ) -> Int32 {
-  @web.prefix(text, size, room, mono~)
+  @web.slot_prefix(self.id, text, size, room, mono~)
 }
 
 ///|
 /// Clip subsequent elements to this rectangle.
-pub fn Html::push_clip(_self : Html, rect : @moonmath.Rect) -> Unit {
+pub fn Html::push_clip(self : Html, rect : @moonmath.Rect) -> Unit {
   js_push_clip(
+    self.id,
     rect.min().x.to_double(),
     rect.min().y.to_double(),
     rect.max().x.to_double(),
@@ -138,20 +133,21 @@ pub fn Html::push_clip(_self : Html, rect : @moonmath.Rect) -> Unit {
 
 ///|
 /// Undo the innermost clip.
-pub fn Html::pop_clip(_self : Html) -> Unit {
-  js_pop_clip()
+pub fn Html::pop_clip(self : Html) -> Unit {
+  js_pop_clip(self.id)
 }
 
 ///|
 /// A rectangle as one div, with optional corner radius.
 pub fn Html::fill_rect(
-  _self : Html,
+  self : Html,
   rect : @moonmath.Rect,
   color : @moonrgba.Color,
   radius~ : Double = 0.0,
 ) -> Unit {
   let (r, g, b, a) = rgba8(color)
   js_rect(
+    self.id,
     rect.min().x.to_double(),
     rect.min().y.to_double(),
     rect.width().to_double(),
@@ -171,7 +167,7 @@ pub fn Html::fill_rect(
 ///|
 /// A rectangle outlined inside its own box.
 pub fn Html::stroke_rect(
-  _self : Html,
+  self : Html,
   rect : @moonmath.Rect,
   width : Double,
   color : @moonrgba.Color,
@@ -179,6 +175,7 @@ pub fn Html::stroke_rect(
 ) -> Unit {
   let (r, g, b, a) = rgba8(color)
   js_rect(
+    self.id,
     rect.min().x.to_double(),
     rect.min().y.to_double(),
     rect.width().to_double(),
@@ -198,20 +195,20 @@ pub fn Html::stroke_rect(
 ///|
 /// A circle as one div with a round border.
 pub fn Html::fill_circle(
-  _self : Html,
+  self : Html,
   cx : Double,
   cy : Double,
   radius : Double,
   color : @moonrgba.Color,
 ) -> Unit {
   let (r, g, b, a) = rgba8(color)
-  js_circle(cx, cy, radius, 0.0, r, g, b, a)
+  js_circle(self.id, cx, cy, radius, 0.0, r, g, b, a)
 }
 
 ///|
 /// A circle outlined inside its own box.
 pub fn Html::stroke_circle(
-  _self : Html,
+  self : Html,
   cx : Double,
   cy : Double,
   radius : Double,
@@ -219,45 +216,45 @@ pub fn Html::stroke_circle(
   color : @moonrgba.Color,
 ) -> Unit {
   let (r, g, b, a) = rgba8(color)
-  js_circle(cx, cy, radius, width, r, g, b, a)
+  js_circle(self.id, cx, cy, radius, width, r, g, b, a)
 }
 
 ///|
 /// A path as one svg laid over the page.
 pub fn Html::stroke_path(
-  _self : Html,
+  self : Html,
   points : Array[@moonmath.Vec2],
   closed : Bool,
   width : Double,
   color : @moonrgba.Color,
 ) -> Unit {
   let (r, g, b, a) = rgba8(color)
-  js_begin_path()
+  js_begin_path(self.id)
   for point in points {
-    js_point(point.x.to_double(), point.y.to_double())
+    js_point(self.id, point.x.to_double(), point.y.to_double())
   }
-  js_end_path(if closed { 1 } else { 0 }, width, r, g, b, a, 0)
+  js_end_path(self.id, if closed { 1 } else { 0 }, width, r, g, b, a, 0)
 }
 
 ///|
 /// A path filled as one svg polygon.
 pub fn Html::fill_path(
-  _self : Html,
+  self : Html,
   points : Array[@moonmath.Vec2],
   color : @moonrgba.Color,
 ) -> Unit {
   let (r, g, b, a) = rgba8(color)
-  js_begin_path()
+  js_begin_path(self.id)
   for point in points {
-    js_point(point.x.to_double(), point.y.to_double())
+    js_point(self.id, point.x.to_double(), point.y.to_double())
   }
-  js_end_path(1, 0.0, r, g, b, a, 1)
+  js_end_path(self.id, 1, 0.0, r, g, b, a, 1)
 }
 
 ///|
 /// A line of text as one div the browser lays out itself.
 pub fn Html::fill_text(
-  _self : Html,
+  self : Html,
   x : Double,
   y : Double,
   text : String,
@@ -266,95 +263,47 @@ pub fn Html::fill_text(
   mono~ : Bool = false,
 ) -> Unit {
   let (r, g, b, a) = rgba8(color)
-  js_text(x, y, text, size, if mono { 1 } else { 0 }, r, g, b, a)
+  js_text(self.id, x, y, text, size, if mono { 1 } else { 0 }, r, g, b, a)
 }
 
 ///|
-/// Play a list of `@spec.DrawCmd`s into the DOM container.
-pub fn Html::play(self : Html, cmds : Array[@spec.DrawCmd]) -> Unit {
-  for cmd in cmds {
-    match cmd {
-      @spec.PushClip(rect) => self.push_clip(rect)
-      @spec.PopClip => self.pop_clip()
-      @spec.Rect(rect~, radius~, fill~, stroke~) => {
-        match fill {
-          Some(f) =>
-            match fill_color(f) {
-              Some(c) => self.fill_rect(rect, c, radius~)
-              None => ()
-            }
-          None => ()
-        }
-        match stroke {
-          Some(st) => self.stroke_rect(rect, st.width, st.color, radius~)
-          None => ()
-        }
-      }
-      @spec.Circle(cx~, cy~, r~, fill~, stroke~) => {
-        match fill {
-          Some(f) =>
-            match fill_color(f) {
-              Some(c) => self.fill_circle(cx, cy, r, c)
-              None => ()
-            }
-          None => ()
-        }
-        match stroke {
-          Some(st) => self.stroke_circle(cx, cy, r, st.width, st.color)
-          None => ()
-        }
-      }
-      @spec.Path(ops~, fill~, stroke~) => {
-        let pts : Array[@moonmath.Vec2] = []
-        let mut closed = false
-        for op in ops {
-          match op {
-            @spec.MoveTo(x, y) | @spec.LineTo(x, y) =>
-              pts.push(
-                @moonmath.Vec2::new(
-                  Float::from_double(x),
-                  Float::from_double(y),
-                ),
-              )
-            @spec.QuadTo(_, _, x, y) =>
-              pts.push(
-                @moonmath.Vec2::new(
-                  Float::from_double(x),
-                  Float::from_double(y),
-                ),
-              )
-            @spec.CubicTo(_, _, _, _, x, y) =>
-              pts.push(
-                @moonmath.Vec2::new(
-                  Float::from_double(x),
-                  Float::from_double(y),
-                ),
-              )
-            @spec.Close => closed = true
-          }
-        }
-        if pts.length() > 0 {
-          match fill {
-            Some(f) =>
-              match fill_color(f) {
-                Some(c) => self.fill_path(pts, c)
-                None => ()
-              }
-            None => ()
-          }
-          match stroke {
-            Some(st) => self.stroke_path(pts, closed, st.width, st.color)
-            None => ()
-          }
-        }
-      }
-      @spec.TextRun(x~, y~, text~, size~, font~, color~, ..) => {
-        let mono = font.contains("mono")
-        self.fill_text(x, y, text, size, color, mono~)
-      }
-      _ => ()
+/// Incrementally reconcile semantic nodes into the live DOM using LIS moves.
+pub fn Html::reconcile(
+  self : Html,
+  nodes : Array[@spec.SemanticNode],
+) -> Array[DomPatch] {
+  let patches = self.reconciler.reconcile_semantic(nodes)
+  for p in patches {
+    match p {
+      Mount(node) | Update(node) =>
+        js_patch_upsert(
+          self.id,
+          node.key,
+          node.tag,
+          node.text,
+          node.value,
+          node.aria_label,
+        )
+      Remove(key) => js_patch_remove(self.id, key)
+      Move(key~, before~) => js_patch_move(self.id, key, before)
     }
   }
+  patches
+}
+
+///|
+/// Adopt an existing SSR semantic tree without replacing live DOM nodes.
+pub fn Html::hydrate(self : Html, nodes : Array[@spec.SemanticNode]) -> Int32 {
+  self.reconciler.hydrate_semantic(nodes)
+}
+
+///|
+/// Install interaction guard CSS and drag/select handlers on this container.
+pub fn Html::install_guard(
+  self : Html,
+  policy~ : GuardPolicy = GuardPolicy::default(),
+) -> Unit {
+  install_guard(self.id, policy~)
 }
 
 ///|
@@ -363,8 +312,8 @@ pub impl @spec.Backend for Html with fn name(_self) {
 }
 
 ///|
-pub impl @spec.Backend for Html with fn viewport(_self) {
-  @web.viewport()
+pub impl @spec.Backend for Html with fn viewport(self) {
+  @web.slot_viewport(self.id)
 }
 
 ///|

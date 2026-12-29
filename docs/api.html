@@ -65,37 +65,50 @@
 
   <main class="sheet" id="main">
     <section class="subhead">
-      <p class="kicker" data-en="Catalogue · v0.5.3" data-zh="器物图谱 · v0.5.3">Catalogue · v0.5.3</p>
+      <p class="kicker" data-en="Catalogue · v0.6.0" data-zh="器物图谱 · v0.6.0">Catalogue · v0.6.0</p>
       <h1 class="incised"><span data-en="Every piece," data-zh="诸器尽录，">Every piece,</span> <em data-en="on one sheet." data-zh="同刻一板。">on one sheet.</em></h1>
-      <p class="lede" data-en="5 packages and 94 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build." data-zh="共 5 个子包、94 项公开声明，皆由 pkg.generated.mbti 与就近的文档注释读出。每次构建均自源码重生成此页。">5 packages and 94 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build.</p>
+      <p class="lede" data-en="6 packages and 176 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build." data-zh="共 6 个子包、176 项公开声明，皆由 pkg.generated.mbti 与就近的文档注释读出。每次构建均自源码重生成此页。">6 packages and 176 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build.</p>
     </section>
 
     <div class="catalogue">
       <aside class="groove" aria-label="Packages">
         <h4 data-en="Packages" data-zh="子包">Packages</h4>
-        <a href="#pkg-canvas" title="moonbitstack/moonpane/canvas">canvas <b>(27)</b></a>
-        <a href="#pkg-html" title="moonbitstack/moonpane/html">html <b>(27)</b></a>
-        <a href="#pkg-laws" title="moonbitstack/moonpane/laws">laws <b>(4)</b></a>
-        <a href="#pkg-surf" title="moonbitstack/moonpane/surf">surf <b>(15)</b></a>
-        <a href="#pkg-web" title="moonbitstack/moonpane/web">web <b>(21)</b></a>
+        <a href="#pkg-canvas" title="moonbitstack/moonpane/canvas">canvas <b>(41)</b></a>
+        <a href="#pkg-html" title="moonbitstack/moonpane/html">html <b>(49)</b></a>
+        <a href="#pkg-laws" title="moonbitstack/moonpane/laws">laws <b>(12)</b></a>
+        <a href="#pkg-route" title="moonbitstack/moonpane/route">route <b>(11)</b></a>
+        <a href="#pkg-surf" title="moonbitstack/moonpane/surf">surf <b>(16)</b></a>
+        <a href="#pkg-web" title="moonbitstack/moonpane/web">web <b>(47)</b></a>
       </aside>
       <div>
         <input class="search" id="catalogue-search" type="search" placeholder="Filter declarations by name..." data-placeholder-en="Filter declarations by name..." data-placeholder-zh="按名称筛选声明…" aria-label="Filter declarations by name" />
                 <section class="cabinet" data-pkg="moonbitstack/moonpane/canvas" id="pkg-canvas">
-          <div class="cabinet-head"><h2>moonbitstack/moonpane/canvas</h2><span class="chip">27 items</span></div>
+          <div class="cabinet-head"><h2>moonbitstack/moonpane/canvas</h2><span class="chip">41 items</span></div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn now() -&gt; Double</pre>
             <p class="decl-doc">The time the page has been open, in seconds.</p>
           </div>
           <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn supports_offscreen() -&gt; Bool</pre>
+            <p class="decl-doc">Capability probe for `OffscreenCanvas` transfer support.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn supports_webgpu() -&gt; Bool</pre>
+            <p class="decl-doc">Capability probe for WebGPU (`navigator.gpu`) availability.</p>
+          </div>
+          <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub struct Canvas {
   id : String
 }</pre>
-            <p class="decl-doc">A backend that draws on a 2D `&lt;canvas&gt;` in a browser.</p>
+            <p class="decl-doc">A backend that draws on a per-instance 2D `&lt;canvas&gt;` in a browser.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn Canvas::clear(Self, @moonrgba.Color) -&gt; Unit</pre>
             <p class="decl-doc">Paint the whole canvas one colour.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::dispose(Self) -&gt; Unit</pre>
+            <p class="decl-doc">Detach listeners and observers for this canvas slot.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn Canvas::fill_circle(Self, Double, Double, Double, @moonrgba.Color) -&gt; Unit</pre>
@@ -153,11 +166,19 @@
             <p class="decl-doc">Undo the innermost clip.</p>
           </div>
           <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::pop_transform(Self) -&gt; Unit</pre>
+            <p class="decl-doc">Pop the innermost 2D affine transform.</p>
+          </div>
+          <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn Canvas::present(Self, @spec.Frame) -&gt; Unit raise @spec.Refused</pre>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn Canvas::push_clip(Self, @moonmath.Rect) -&gt; Unit</pre>
             <p class="decl-doc">Cut everything drawn from here on to this rectangle.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Canvas::push_transform(Self, Double, Double, Double, Double, Double, Double) -&gt; Unit</pre>
+            <p class="decl-doc">Push a 2D affine transform onto the canvas context stack.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn Canvas::raw(Self, Double, Double, theme? : @spec.ThemeMode) -&gt; @spec.RawInput</pre>
@@ -190,14 +211,123 @@
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn Canvas::viewport(Self) -&gt; @spec.Viewport</pre>
           </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct OffscreenBridge {
+  id : String
+  mut state : WorkerState
+  mut format : String
+}</pre>
+            <p class="decl-doc">Manages `OffscreenCanvas` transfer and WebGPU `&lt;canvas&gt;` surface handshake for a mounted canvas slot id.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn OffscreenBridge::configure_gpu(Self, format? : String) -&gt; Bool</pre>
+            <p class="decl-doc">Request and record a WebGPU `GPUCanvasContext` on this canvas slot.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn OffscreenBridge::dispose(Self) -&gt; Unit</pre>
+            <p class="decl-doc">Mark the bridge disposed and detach its backing slot.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn OffscreenBridge::gpu_format(Self) -&gt; String</pre>
+            <p class="decl-doc">Configured WebGPU texture format.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn OffscreenBridge::new(String) -&gt; Self</pre>
+            <p class="decl-doc">Create an `OffscreenBridge` bound to an existing canvas element id.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn OffscreenBridge::state(Self) -&gt; WorkerState</pre>
+            <p class="decl-doc">Current lifecycle state of this bridge.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn OffscreenBridge::surface_handle(Self) -&gt; @spec.SurfaceHandle</pre>
+            <p class="decl-doc">Surface descriptor usable by `moonwgpu` / `moongfx` / `moon3d`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn OffscreenBridge::transfer(Self) -&gt; Bool</pre>
+            <p class="decl-doc">Transfer control of the backing `&lt;canvas&gt;` to an `OffscreenCanvas`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(all) enum WorkerState {
+  MainThread
+  Transferred
+  WebGpuReady
+  Disposed
+}</pre>
+            <p class="decl-doc">Lifecycle state of an `OffscreenBridge` surface.</p>
+          </div>
         </section>
         <section class="cabinet" data-pkg="moonbitstack/moonpane/html" id="pkg-html">
-          <div class="cabinet-head"><h2>moonbitstack/moonpane/html</h2><span class="chip">27 items</span></div>
+          <div class="cabinet-head"><h2>moonbitstack/moonpane/html</h2><span class="chip">49 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn diff_children(Array[DomNode], Array[DomNode]) -&gt; Array[DomPatch]</pre>
+            <p class="decl-doc">Compute minimal keyed DOM patches from `prev` to `next` using LIS ordering.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn from_semantic(Array[@spec.SemanticNode]) -&gt; Array[DomNode]</pre>
+            <p class="decl-doc">Project a `@spec.SemanticNode` slice into flat keyed `DomNode` descriptors.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn guard_css(String, policy? : GuardPolicy) -&gt; String</pre>
+            <p class="decl-doc">Generate scoped CSS implementing the requested `GuardPolicy`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn install_guard(String, policy? : GuardPolicy) -&gt; Unit</pre>
+            <p class="decl-doc">Install the interaction guard style tag and event interceptors for `id`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn lis_indices(Array[Int32]) -&gt; Array[Int32]</pre>
+            <p class="decl-doc">Compute the Longest Increasing Subsequence indices of `seq` in O(N log N). Negative entries are ignored as newly mounted nodes.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn uninstall_guard(String) -&gt; Unit</pre>
+            <p class="decl-doc">Remove the interaction guard style tag and event interceptors for `id`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct DomNode {
+  key : String
+  tag : String
+  text : String
+  value : String
+  aria_label : String
+  disabled : Bool
+  checked : Bool
+  focused : Bool
+}</pre>
+            <p class="decl-doc">Lightweight keyed DOM node descriptor used for LIS diffing and SSR hydration.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn DomNode::new(String, String, text? : String, value? : String, aria_label? : String, disabled? : Bool, checked? : Bool, focused? : Bool) -&gt; Self</pre>
+            <p class="decl-doc">Construct a `DomNode`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(all) enum DomPatch {
+  Mount(DomNode)
+  Update(DomNode)
+  Remove(String)
+  Move(key~ : String, before~ : String)
+}</pre>
+            <p class="decl-doc">Minimal DOM mutation emitted by keyed LIS reconciliation.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct GuardPolicy {
+  disable_select : Bool
+  disable_drag : Bool
+  disable_ligatures : Bool
+  custom_scrollbar : Bool
+}</pre>
+            <p class="decl-doc">Policy controlling browser interaction guards and custom scrollbars.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn GuardPolicy::default() -&gt; Self</pre>
+            <p class="decl-doc">Default guard policy enforcing non-selectable chrome, non-draggable media, disabled contextual ligatures, and dual-track custom scrollbars.</p>
+          </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub struct Html {
   id : String
+  reconciler : Reconciler
 }</pre>
-            <p class="decl-doc">A backend that draws a frame as elements in the document.</p>
+            <p class="decl-doc">A backend that draws a frame as elements in a per-instance DOM container.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn Html::begin(Self, @moonrgba.Color) -&gt; Unit</pre>
@@ -206,6 +336,10 @@
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn Html::count(Self) -&gt; Int32</pre>
             <p class="decl-doc">How many elements the last frame left in the document.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::dispose(Self) -&gt; Unit</pre>
+            <p class="decl-doc">Detach listeners, observers, and guards for this container slot.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn Html::end(Self) -&gt; Unit</pre>
@@ -228,8 +362,16 @@
             <p class="decl-doc">A line of text as one div the browser lays out itself.</p>
           </div>
           <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::hydrate(Self, Array[@spec.SemanticNode]) -&gt; Int32</pre>
+            <p class="decl-doc">Adopt an existing SSR semantic tree without replacing live DOM nodes.</p>
+          </div>
+          <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn Html::id(Self) -&gt; String</pre>
             <p class="decl-doc">Which element this backend draws into.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::install_guard(Self, policy? : GuardPolicy) -&gt; Unit</pre>
+            <p class="decl-doc">Install interaction guard CSS and drag/select handlers on this container.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn Html::line_height(Self, Double) -&gt; Double</pre>
@@ -274,6 +416,10 @@
             <p class="decl-doc">Everything that happened since the last frame.</p>
           </div>
           <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Html::reconcile(Self, Array[@spec.SemanticNode]) -&gt; Array[DomPatch]</pre>
+            <p class="decl-doc">Incrementally reconcile semantic nodes into the live DOM using LIS moves.</p>
+          </div>
+          <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn Html::size(Self) -&gt; @moonmath.Rect</pre>
             <p class="decl-doc">How large the surface is, in logical pixels.</p>
           </div>
@@ -300,9 +446,40 @@
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn Html::viewport(Self) -&gt; @spec.Viewport</pre>
           </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct Reconciler {
+  mut current : Array[DomNode]
+  mut hydrated : Bool
+}</pre>
+            <p class="decl-doc">Stateful keyed DOM reconciler supporting incremental patching and SSR hydration.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Reconciler::hydrate(Self, Array[DomNode]) -&gt; Int32</pre>
+            <p class="decl-doc">Hydrate from an existing SSR node list without emitting mounts or removals.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Reconciler::hydrate_semantic(Self, Array[@spec.SemanticNode]) -&gt; Int32</pre>
+            <p class="decl-doc">Hydrate from `@spec.SemanticNode` descriptors.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Reconciler::is_hydrated(Self) -&gt; Bool</pre>
+            <p class="decl-doc">Whether the reconciler has been hydrated from SSR markup.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Reconciler::new() -&gt; Self</pre>
+            <p class="decl-doc">Create an empty `Reconciler`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Reconciler::reconcile(Self, Array[DomNode]) -&gt; Array[DomPatch]</pre>
+            <p class="decl-doc">Reconcile to a new `DomNode` list and return the minimal patch sequence.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Reconciler::reconcile_semantic(Self, Array[@spec.SemanticNode]) -&gt; Array[DomPatch]</pre>
+            <p class="decl-doc">Reconcile directly from `@spec.SemanticNode` descriptors.</p>
+          </div>
         </section>
         <section class="cabinet" data-pkg="moonbitstack/moonpane/laws" id="pkg-laws">
-          <div class="cabinet-head"><h2>moonbitstack/moonpane/laws</h2><span class="chip">4 items</span></div>
+          <div class="cabinet-head"><h2>moonbitstack/moonpane/laws</h2><span class="chip">12 items</span></div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn clamp_alpha8(Int32) -&gt; Int32</pre>
             <p class="decl-doc">Clamp an 8-bit alpha channel into `[0, 255]`.</p>
@@ -316,12 +493,109 @@
             <p class="decl-doc">Clamp an HTML heading level into the valid `[1, 6]` range.</p>
           </div>
           <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn clamp_pressure_x1000(Int32) -&gt; Int32</pre>
+            <p class="decl-doc">Clamp PointerEvent pressure quantized to `[0, 1000]`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn clip_inset_edge(Int32) -&gt; Int32</pre>
+            <p class="decl-doc">Compute a non-negative CSS `inset()` edge offset.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn dpr_backing_extent(Int32, Int32) -&gt; Int32</pre>
+            <p class="decl-doc">Compute a positive physical canvas backing extent from logical size and DPR scaled by 100 (`scale_x100 &gt;= 100` represents `dpr &gt;= 1.0`).</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn history_cursor_bound(Int32, Int32) -&gt; Int32</pre>
+            <p class="decl-doc">Clamp a browser history stack cursor into `[0, len - 1]` for non-empty stacks.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn ime_range_end(Int32, Int32, Int32) -&gt; Int32</pre>
+            <p class="decl-doc">Normalize an IME preedit range stop so that `start &lt;= stop &lt;= len`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn lis_index_bound(Int32, Int32) -&gt; Int32</pre>
+            <p class="decl-doc">Clamp an LIS reconciliation index into `[0, len - 1]` for non-empty lists.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn patch_move_count(Int32, Int32) -&gt; Int32</pre>
+            <p class="decl-doc">Compute the bounded count of DOM moves when `kept` nodes stay in LIS order.</p>
+          </div>
+          <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn selection_span(Int32, Int32) -&gt; Int32</pre>
             <p class="decl-doc">Compute the non-negative character span length between `anchor` and `focus`.</p>
           </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn surrogate_split_safe(Int32, Int32) -&gt; Int32</pre>
+            <p class="decl-doc">Adjust a UTF-16 split offset so it never lands inside a low surrogate (`0xDC00..0xDFFF`).</p>
+          </div>
+        </section>
+        <section class="cabinet" data-pkg="moonbitstack/moonpane/route" id="pkg-route">
+          <div class="cabinet-head"><h2>moonbitstack/moonpane/route</h2><span class="chip">11 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn parse_route(String) -&gt; Route</pre>
+            <p class="decl-doc">Parse a relative URL path (`path?query#hash`) into a `Route`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn should_intercept_link(String, String, ctrl? : Bool, meta? : Bool, shift? : Bool, alt? : Bool, button? : Int32) -&gt; Bool</pre>
+            <p class="decl-doc">Determine whether an anchor click should be intercepted for SPA navigation. Preserves modifier clicks, middle clicks, and external links.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct BrowserRouter {
+}</pre>
+            <p class="decl-doc">Browser History API `RouteHost` implementation.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn BrowserRouter::new() -&gt; Self</pre>
+            <p class="decl-doc">Construct a `BrowserRouter` handle.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct MemoryRouter {
+  mut stack : Array[Route]
+  mut cursor : Int32
+}</pre>
+            <p class="decl-doc">Pure in-memory `RouteHost` implementation for unit tests and SSR.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MemoryRouter::len(Self) -&gt; Int32</pre>
+            <p class="decl-doc">Number of entries currently in the history stack.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MemoryRouter::new(initial? : Route) -&gt; Self</pre>
+            <p class="decl-doc">Create a `MemoryRouter` initialized at `initial`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct Route {
+  path : String
+  query : String
+  hash : String
+}</pre>
+            <p class="decl-doc">Parsed browser URL route.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Route::new(String, query? : String, hash? : String) -&gt; Self</pre>
+            <p class="decl-doc">Construct a `Route`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Route::to_url(Self) -&gt; String</pre>
+            <p class="decl-doc">Serialize a `Route` back into `path?query#hash`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(open) trait RouteHost {
+  fn current(Self) -&gt; Route
+  fn push(Self, Route) -&gt; Unit
+  fn replace(Self, Route) -&gt; Unit
+  fn back(Self) -&gt; Bool
+  fn forward(Self) -&gt; Bool
+}</pre>
+            <p class="decl-doc">Open seam unifying real History API routing and headless test routers.</p>
+          </div>
         </section>
         <section class="cabinet" data-pkg="moonbitstack/moonpane/surf" id="pkg-surf">
-          <div class="cabinet-head"><h2>moonbitstack/moonpane/surf</h2><span class="chip">15 items</span></div>
+          <div class="cabinet-head"><h2>moonbitstack/moonpane/surf</h2><span class="chip">16 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn lower_ime_preedit(String, origin_x? : Double, origin_y? : Double, cell_width? : Double, line_height? : Double, color? : @moonrgba.Color) -&gt; CanvasOp</pre>
+            <p class="decl-doc">Lower an active CJK IME preedit string into a canvas underline op.</p>
+          </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn lower_text_selection(StringView, @spec.TextSelection, origin_x? : Double, origin_y? : Double, cell_width? : Double, line_height? : Double, rtl_base? : Bool, selection_color? : @moonrgba.Color, caret_color? : @moonrgba.Color) -&gt; Array[CanvasOp]</pre>
             <p class="decl-doc">Lower a bidirectional `@spec.TextSelection` and caret into `CanvasOp`s.</p>
@@ -346,6 +620,7 @@
   DrawText(x~ : Double, y~ : Double, text~ : String, size~ : Double, color~ : String)
   FillSelectionRect(x~ : Double, y~ : Double, w~ : Double, h~ : Double, rtl~ : Bool, color~ : String)
   DrawCaret(x~ : Double, y~ : Double, h~ : Double, rtl~ : Bool, color~ : String)
+  DrawPreedit(x~ : Double, y~ : Double, w~ : Double, h~ : Double, text~ : String, color~ : String)
 }</pre>
             <p class="decl-doc">Normalized Canvas2D draw operation lowered from `@spec.Frame`.</p>
           </div>
@@ -398,54 +673,110 @@
           </div>
         </section>
         <section class="cabinet" data-pkg="moonbitstack/moonpane/web" id="pkg-web">
-          <div class="cabinet-head"><h2>moonbitstack/moonpane/web</h2><span class="chip">21 items</span></div>
+          <div class="cabinet-head"><h2>moonbitstack/moonpane/web</h2><span class="chip">47 items</span></div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn attach(String) -&gt; Unit</pre>
-            <p class="decl-doc">What every browser backend needs before it can draw anything: the surface's size, the text metrics, and the input coming the other way.</p>
+            <p class="decl-doc">Attach a browser surface slot by container element id.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn cursor_css(@spec.Cursor) -&gt; String</pre>
+            <p class="decl-doc">Map a `@spec.Cursor` to its CSS cursor keyword.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn detach(String) -&gt; Unit</pre>
+            <p class="decl-doc">Detach and release observers/listeners for the given container id.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn exec_host_cmd(@spec.HostCmd) -&gt; Bool</pre>
+            <p class="decl-doc">Execute a `@spec.HostCmd` on the browser host. Returns `true` if handled.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn focused() -&gt; Bool</pre>
-            <p class="decl-doc">Whether the attached element currently holds keyboard focus.</p>
+            <p class="decl-doc">Whether the active surface slot currently holds keyboard focus.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn line_height(Double) -&gt; Double</pre>
-            <p class="decl-doc">The distance between the tops of two consecutive lines.</p>
+            <p class="decl-doc">Distance between the tops of two consecutive lines.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn listen() -&gt; Unit</pre>
-            <p class="decl-doc">Start listening for input on the surface.</p>
+            <p class="decl-doc">Start listening for input on the active surface slot.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn measure(String, Double, mono? : Bool) -&gt; @moonmath.Vec2</pre>
-            <p class="decl-doc">How much room a string takes in this font size.</p>
+            <p class="decl-doc">Measure string dimensions on the active surface slot.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn now() -&gt; Double</pre>
-            <p class="decl-doc">The time the page has been open, in seconds.</p>
+            <p class="decl-doc">Elapsed time since page open, in seconds.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn pixels() -&gt; Double</pre>
-            <p class="decl-doc">How many device pixels there are to a logical one.</p>
+            <p class="decl-doc">Device pixel ratio of the active surface slot.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn prefix(String, Double, Double, mono? : Bool) -&gt; Int32</pre>
-            <p class="decl-doc">The longest prefix of the string that fits in this width.</p>
+            <p class="decl-doc">Longest fitting prefix of `text` on the active surface slot.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn raw(Double, Double, theme? : @spec.ThemeMode) -&gt; @spec.RawInput</pre>
-            <p class="decl-doc">Everything that happened since the last frame, as a `@spec.RawInput`.</p>
+            <p class="decl-doc">Drain events from the active surface slot into a `@spec.RawInput`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn resolve_theme_mode(@spec.ThemeMode, MediaState, hour? : Int32) -&gt; @spec.ThemeMode</pre>
+            <p class="decl-doc">Resolve a `@spec.ThemeMode` against live media state and local hour.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn size() -&gt; @moonmath.Rect</pre>
-            <p class="decl-doc">How large the surface is, in the units a frame is laid out in.</p>
+            <p class="decl-doc">Logical size of the active surface slot.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn slot_count() -&gt; Int32</pre>
+            <p class="decl-doc">Number of currently mounted browser surface slots.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn slot_focused(String) -&gt; Bool</pre>
+            <p class="decl-doc">Whether the specified surface slot currently holds keyboard focus.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn slot_listen(String) -&gt; Unit</pre>
+            <p class="decl-doc">Start listening for input on the specified surface slot.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn slot_measure(String, String, Double, mono? : Bool) -&gt; @moonmath.Vec2</pre>
+            <p class="decl-doc">Measure string dimensions on the specified surface slot.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn slot_pixels(String) -&gt; Double</pre>
+            <p class="decl-doc">Device pixel ratio of the specified surface slot.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn slot_prefix(String, String, Double, Double, mono? : Bool) -&gt; Int32</pre>
+            <p class="decl-doc">Longest fitting prefix of `text` on the specified surface slot.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn slot_raw(String, Double, Double, theme? : @spec.ThemeMode) -&gt; @spec.RawInput</pre>
+            <p class="decl-doc">Drain events from the specified surface slot into a `@spec.RawInput`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn slot_size(String) -&gt; @moonmath.Rect</pre>
+            <p class="decl-doc">Logical size of the specified surface slot.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn slot_unlisten(String) -&gt; Unit</pre>
+            <p class="decl-doc">Stop listening on the specified surface slot.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn slot_viewport(String, theme? : @spec.ThemeMode) -&gt; @spec.Viewport</pre>
+            <p class="decl-doc">Current viewport of the specified surface slot described for `@spec.App`.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn unlisten() -&gt; Unit</pre>
-            <p class="decl-doc">Stop listening.</p>
+            <p class="decl-doc">Stop listening on the active surface slot.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn viewport(theme? : @spec.ThemeMode) -&gt; @spec.Viewport</pre>
-            <p class="decl-doc">Current browser surface viewport described for `@spec.App`.</p>
+            <p class="decl-doc">Current viewport of the active surface slot described for `@spec.App`.</p>
           </div>
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub struct EventBus[T] {
@@ -487,6 +818,68 @@
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn[T] EventBus::tick_frame(Self[T]) -&gt; Int64</pre>
             <p class="decl-doc">Advance the frame clock by one tick, notifying Watch subscribers.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct MediaState {
+  dark : Bool
+  reduced_motion : Bool
+  high_contrast : Bool
+}</pre>
+            <p class="decl-doc">Snapshot of CSS Media Queries Level 5 preferences.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MediaState::new(dark? : Bool, reduced_motion? : Bool, high_contrast? : Bool) -&gt; Self</pre>
+            <p class="decl-doc">Construct a `MediaState`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct MediaWatcher {
+  storage_key : String
+  mut mode : @spec.ThemeMode
+  mut closed : Bool
+}</pre>
+            <p class="decl-doc">Tracks `prefers-color-scheme`, `prefers-reduced-motion`, and `forced-colors` plus `sessionStorage` theme persistence.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MediaWatcher::apply(Self, @spec.ThemeMode, hour? : Int32) -&gt; @spec.ThemeMode</pre>
+            <p class="decl-doc">Apply the configured theme mode to `&lt;html data-theme&gt;` and persist choice.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MediaWatcher::is_closed(Self) -&gt; Bool</pre>
+            <p class="decl-doc">Whether the watcher has been closed.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MediaWatcher::mode(Self) -&gt; @spec.ThemeMode</pre>
+            <p class="decl-doc">Current persisted theme preference.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MediaWatcher::new(storage_key? : String, mode? : @spec.ThemeMode) -&gt; Self</pre>
+            <p class="decl-doc">Create a `MediaWatcher` with optional `sessionStorage` key.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MediaWatcher::read(Self) -&gt; MediaState</pre>
+            <p class="decl-doc">Read the current browser media query flags.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct MemoryPicker {
+  mut next_open : String?
+  saved : Array[(String, String)]
+}</pre>
+            <p class="decl-doc">In-memory `FilePicker` stub for deterministic unit tests.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MemoryPicker::new(next_open? : String?) -&gt; Self</pre>
+            <p class="decl-doc">Create a `MemoryPicker` preloaded with an optional file name.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MemoryPicker::saved(Self) -&gt; Array[(String, String)]</pre>
+            <p class="decl-doc">Files saved through this picker.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(open) trait FilePicker {
+  fn pick_open(Self, String) -&gt; String?
+  fn pick_save(Self, String, String) -&gt; Bool
+}</pre>
+            <p class="decl-doc">Open seam for file selection across browser File System Access and headless tests.</p>
           </div>
         </section>
       </div>

@@ -252,3 +252,82 @@ test "lower_text_selection and SurfCanvasBackend::present_selection handle LTR, 
   canvas.present_selection("ab", @spec.TextSelection::collapsed(1))
   assert_eq(canvas.last_ops().length(), 2)
 }
+
+///|
+test "surf parses PointerInput and KeyUp, lowers IME preedit, and renders expanded roles" {
+  let evs = @surf.parse_surf_events(
+    "pointer 7 pen down 12.5 34.5 0.65 10 -5\nkeyup Enter\n",
+  )
+  assert_eq(evs.length(), 2)
+  match evs[0] {
+    @spec.PointerInput(
+      pointer_id~,
+      device~,
+      kind~,
+      x~,
+      y~,
+      pressure~,
+      tilt_x~,
+      tilt_y~,
+      ..
+    ) => {
+      assert_eq(pointer_id, 7)
+      assert_eq(device, @spec.Pen)
+      assert_eq(kind, @spec.Down)
+      assert_eq(x, 12.5)
+      assert_eq(y, 34.5)
+      assert_eq(pressure, 0.65)
+      assert_eq(tilt_x, 10.0)
+      assert_eq(tilt_y, -5.0)
+    }
+    _ => abort("expected PointerInput")
+  }
+  assert_eq(evs[1], @spec.KeyUp(key=@spec.Enter, mods=@spec.Modifiers::none()))
+
+  let preedit = @surf.lower_ime_preedit("你好", origin_x=4.0, origin_y=8.0)
+  match preedit {
+    @surf.DrawPreedit(x~, y~, w~, text~, ..) => {
+      assert_eq(x, 4.0)
+      assert_eq(y, 8.0)
+      assert_eq(w, 16.0)
+      assert_eq(text, "你好")
+    }
+    _ => abort("expected DrawPreedit")
+  }
+
+  let vp = @spec.Viewport::new(320.0, 200.0)
+  let rect = @moonmath.Rect::new(
+    @moonmath.Vec2::new(0.0, 0.0),
+    @moonmath.Vec2::new(80.0, 24.0),
+  )
+  let frame = @spec.Frame::new(vp, semantic=[
+    @spec.SemanticNode::new("sl", @spec.Slider, rect, label="Vol", value="0.5"),
+    @spec.SemanticNode::new(
+      "cp",
+      @spec.ColorPicker,
+      rect,
+      label="Ink",
+      value="#ff0000",
+    ),
+    @spec.SemanticNode::new("tb", @spec.Table, rect),
+    @spec.SemanticNode::new("ls", @spec.List, rect, children=[
+      @spec.SemanticNode::new("li", @spec.ListItem, rect, label="One"),
+    ]),
+    @spec.SemanticNode::new("cv", @spec.CanvasSlot, rect),
+    @spec.SemanticNode::new(
+      "im",
+      @spec.Image,
+      rect,
+      label="Logo",
+      value="/logo.png",
+    ),
+  ])
+  let html = @surf.render_frame_html(frame)
+  assert_true(html.contains("<input type=\"range\" id=\"sl\""))
+  assert_true(html.contains("<input type=\"color\" id=\"cp\""))
+  assert_true(html.contains("<table id=\"tb\""))
+  assert_true(html.contains("<ul id=\"ls\""))
+  assert_true(html.contains("<li id=\"li\""))
+  assert_true(html.contains("<canvas id=\"cv\""))
+  assert_true(html.contains("draggable=\"false\""))
+}

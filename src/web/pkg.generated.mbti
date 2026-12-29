@@ -2,6 +2,7 @@
 package "moonbitstack/moonpane/web"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonmath",
   "moonbitstack/moonsurf/spec",
   "moonbitstack/moonsync",
@@ -10,6 +11,12 @@ import {
 
 // Values
 pub fn attach(String) -> Unit
+
+pub fn cursor_css(@spec.Cursor) -> String
+
+pub fn detach(String) -> Unit
+
+pub fn exec_host_cmd(@spec.HostCmd) -> Bool
 
 pub fn focused() -> Bool
 
@@ -27,7 +34,29 @@ pub fn prefix(String, Double, Double, mono? : Bool) -> Int32
 
 pub fn raw(Double, Double, theme? : @spec.ThemeMode) -> @spec.RawInput
 
+pub fn resolve_theme_mode(@spec.ThemeMode, MediaState, hour? : Int32) -> @spec.ThemeMode
+
 pub fn size() -> @moonmath.Rect
+
+pub fn slot_count() -> Int32
+
+pub fn slot_focused(String) -> Bool
+
+pub fn slot_listen(String) -> Unit
+
+pub fn slot_measure(String, String, Double, mono? : Bool) -> @moonmath.Vec2
+
+pub fn slot_pixels(String) -> Double
+
+pub fn slot_prefix(String, String, Double, Double, mono? : Bool) -> Int32
+
+pub fn slot_raw(String, Double, Double, theme? : @spec.ThemeMode) -> @spec.RawInput
+
+pub fn slot_size(String) -> @moonmath.Rect
+
+pub fn slot_unlisten(String) -> Unit
+
+pub fn slot_viewport(String, theme? : @spec.ThemeMode) -> @spec.Viewport
 
 pub fn unlisten() -> Unit
 
@@ -52,6 +81,38 @@ pub fn[T] EventBus::subscribe_frame(Self[T]) -> @chan.WatchRx[Int64]
 pub fn[T] EventBus::tick_frame(Self[T]) -> Int64
 pub impl[T] @moonsync.Closable for EventBus[T]
 
+#derive(Eq, @debug.Debug)
+pub struct MediaState {
+  dark : Bool
+  reduced_motion : Bool
+  high_contrast : Bool
+}
+pub fn MediaState::new(dark? : Bool, reduced_motion? : Bool, high_contrast? : Bool) -> Self
+
+pub struct MediaWatcher {
+  storage_key : String
+  mut mode : @spec.ThemeMode
+  mut closed : Bool
+}
+pub fn MediaWatcher::apply(Self, @spec.ThemeMode, hour? : Int32) -> @spec.ThemeMode
+pub fn MediaWatcher::is_closed(Self) -> Bool
+pub fn MediaWatcher::mode(Self) -> @spec.ThemeMode
+pub fn MediaWatcher::new(storage_key? : String, mode? : @spec.ThemeMode) -> Self
+pub fn MediaWatcher::read(Self) -> MediaState
+pub impl @moonsync.Closable for MediaWatcher
+
+pub struct MemoryPicker {
+  mut next_open : String?
+  saved : Array[(String, String)]
+}
+pub fn MemoryPicker::new(next_open? : String?) -> Self
+pub fn MemoryPicker::saved(Self) -> Array[(String, String)]
+pub impl FilePicker for MemoryPicker
+
 // Type aliases
 
 // Traits
+pub(open) trait FilePicker {
+  fn pick_open(Self, String) -> String?
+  fn pick_save(Self, String, String) -> Bool
+}

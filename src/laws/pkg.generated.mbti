@@ -8,7 +8,23 @@ pub fn clamp_caret_slot(Int32, Int32) -> Int32
 
 pub fn clamp_heading_level(Int32) -> Int32
 
+pub fn clamp_pressure_x1000(Int32) -> Int32
+
+pub fn clip_inset_edge(Int32) -> Int32
+
+pub fn dpr_backing_extent(Int32, Int32) -> Int32
+
+pub fn history_cursor_bound(Int32, Int32) -> Int32
+
+pub fn ime_range_end(Int32, Int32, Int32) -> Int32
+
+pub fn lis_index_bound(Int32, Int32) -> Int32
+
+pub fn patch_move_count(Int32, Int32) -> Int32
+
 pub fn selection_span(Int32, Int32) -> Int32
+
+pub fn surrogate_split_safe(Int32, Int32) -> Int32
 
 // Errors
 

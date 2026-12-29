@@ -231,3 +231,22 @@ test "a line is cut into as many words as asked for and no more" {
   assert_eq(rest("t "), "")
   assert_eq(rest("t"), "")
 }
+
+///|
+test "keyup and file drop lines decode cleanly" {
+  match expect("r Enter 1") {
+    @spec.KeyUp(key~, mods~) => {
+      assert_eq(key, @spec.Enter)
+      assert_eq(mods, @spec.Modifiers::new(ctrl=true))
+    }
+    _ => abort("expected KeyUp")
+  }
+  match expect("o 12 34 my report.pdf") {
+    @spec.FileDrop(paths~, x~, y~) => {
+      assert_eq(x, 12.0)
+      assert_eq(y, 34.0)
+      assert_eq(paths, ["my report.pdf"])
+    }
+    _ => abort("expected FileDrop")
+  }
+}

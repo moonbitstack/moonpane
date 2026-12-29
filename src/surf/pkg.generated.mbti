@@ -8,6 +8,8 @@ import {
 }
 
 // Values
+pub fn lower_ime_preedit(String, origin_x? : Double, origin_y? : Double, cell_width? : Double, line_height? : Double, color? : @moonrgba.Color) -> CanvasOp
+
 pub fn lower_text_selection(StringView, @spec.TextSelection, origin_x? : Double, origin_y? : Double, cell_width? : Double, line_height? : Double, rtl_base? : Bool, selection_color? : @moonrgba.Color, caret_color? : @moonrgba.Color) -> Array[CanvasOp]
 
 pub fn parse_surf_events(String) -> Array[@spec.Event]
@@ -27,6 +29,7 @@ pub(all) enum CanvasOp {
   DrawText(x~ : Double, y~ : Double, text~ : String, size~ : Double, color~ : String)
   FillSelectionRect(x~ : Double, y~ : Double, w~ : Double, h~ : Double, rtl~ : Bool, color~ : String)
   DrawCaret(x~ : Double, y~ : Double, h~ : Double, rtl~ : Bool, color~ : String)
+  DrawPreedit(x~ : Double, y~ : Double, w~ : Double, h~ : Double, text~ : String, color~ : String)
 }
 
 pub struct SurfCanvasBackend {

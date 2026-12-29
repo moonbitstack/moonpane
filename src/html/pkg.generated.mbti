@@ -2,27 +2,73 @@
 package "moonbitstack/moonpane/html"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonmath",
   "moonbitstack/moonrgba",
   "moonbitstack/moonsurf/spec",
 }
 
 // Values
+pub fn diff_children(Array[DomNode], Array[DomNode]) -> Array[DomPatch]
+
+pub fn from_semantic(Array[@spec.SemanticNode]) -> Array[DomNode]
+
+pub fn guard_css(String, policy? : GuardPolicy) -> String
+
+pub fn install_guard(String, policy? : GuardPolicy) -> Unit
+
+pub fn lis_indices(Array[Int32]) -> Array[Int32]
+
+pub fn uninstall_guard(String) -> Unit
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub struct DomNode {
+  key : String
+  tag : String
+  text : String
+  value : String
+  aria_label : String
+  disabled : Bool
+  checked : Bool
+  focused : Bool
+}
+pub fn DomNode::new(String, String, text? : String, value? : String, aria_label? : String, disabled? : Bool, checked? : Bool, focused? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DomPatch {
+  Mount(DomNode)
+  Update(DomNode)
+  Remove(String)
+  Move(key~ : String, before~ : String)
+}
+
+#derive(Eq, @debug.Debug)
+pub struct GuardPolicy {
+  disable_select : Bool
+  disable_drag : Bool
+  disable_ligatures : Bool
+  custom_scrollbar : Bool
+}
+pub fn GuardPolicy::default() -> Self
+
 pub struct Html {
   id : String
+  reconciler : Reconciler
 }
 pub fn Html::begin(Self, @moonrgba.Color) -> Unit
 pub fn Html::count(Self) -> Int32
+pub fn Html::dispose(Self) -> Unit
 pub fn Html::end(Self) -> Unit
 pub fn Html::fill_circle(Self, Double, Double, Double, @moonrgba.Color) -> Unit
 pub fn Html::fill_path(Self, Array[@moonmath.Vec2], @moonrgba.Color) -> Unit
 pub fn Html::fill_rect(Self, @moonmath.Rect, @moonrgba.Color, radius? : Double) -> Unit
 pub fn Html::fill_text(Self, Double, Double, String, Double, @moonrgba.Color, mono? : Bool) -> Unit
+pub fn Html::hydrate(Self, Array[@spec.SemanticNode]) -> Int32
 pub fn Html::id(Self) -> String
+pub fn Html::install_guard(Self, policy? : GuardPolicy) -> Unit
 pub fn Html::line_height(Self, Double) -> Double
 pub fn Html::listen(Self) -> Unit
 pub fn Html::measure(Self, String, Double, mono? : Bool) -> @moonmath.Vec2
@@ -34,6 +80,7 @@ pub fn Html::pop_clip(Self) -> Unit
 pub fn Html::present(Self, @spec.Frame) -> Unit raise @spec.Refused
 pub fn Html::push_clip(Self, @moonmath.Rect) -> Unit
 pub fn Html::raw(Self, Double, Double, theme? : @spec.ThemeMode) -> @spec.RawInput
+pub fn Html::reconcile(Self, Array[@spec.SemanticNode]) -> Array[DomPatch]
 pub fn Html::size(Self) -> @moonmath.Rect
 pub fn Html::stroke_circle(Self, Double, Double, Double, Double, @moonrgba.Color) -> Unit
 pub fn Html::stroke_path(Self, Array[@moonmath.Vec2], Bool, Double, @moonrgba.Color) -> Unit
@@ -42,6 +89,17 @@ pub fn Html::surface_handle(Self) -> @spec.SurfaceHandle
 pub fn Html::unlisten(Self) -> Unit
 pub fn Html::viewport(Self) -> @spec.Viewport
 pub impl @spec.Backend for Html
+
+pub struct Reconciler {
+  mut current : Array[DomNode]
+  mut hydrated : Bool
+}
+pub fn Reconciler::hydrate(Self, Array[DomNode]) -> Int32
+pub fn Reconciler::hydrate_semantic(Self, Array[@spec.SemanticNode]) -> Int32
+pub fn Reconciler::is_hydrated(Self) -> Bool
+pub fn Reconciler::new() -> Self
+pub fn Reconciler::reconcile(Self, Array[DomNode]) -> Array[DomPatch]
+pub fn Reconciler::reconcile_semantic(Self, Array[@spec.SemanticNode]) -> Array[DomPatch]
 
 // Type aliases
 

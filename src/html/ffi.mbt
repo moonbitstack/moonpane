@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// Everything the document is asked to do.
-///
-/// The elements of one frame are kept in a list and taken again the next frame
-/// whenever the kind matches, so a still interface changes nothing in the
-/// document at all and a moving one changes only what moved.
-extern "js" fn js_html_init() -> Unit =
-  #| () => {
-  #|   const s = globalThis.__moonegui;
+/// Per-instance DOM drawing primitives stored under `globalThis.__moonpane.slots[id]`.
+extern "js" fn js_html_init(id : String) -> Unit =
+  #| (id) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (!s || !s.el) return;
+  #|   if (s.layer && s.layer.parentNode) s.layer.parentNode.removeChild(s.layer);
   #|   const layer = document.createElement("div");
   #|   layer.style.cssText = "position:relative;width:100%;height:100%;overflow:hidden";
   #|   s.el.appendChild(layer);
@@ -26,8 +25,6 @@ extern "js" fn js_html_init() -> Unit =
   #|     s.at += 1;
   #|     return el;
   #|   };
-  #|   // The clip in force, as the inset a `clip-path` wants: distances from
-  #|   // each edge of the element rather than coordinates on the page.
   #|   s.clip = (el, x, y, w, h) => {
   #|     const c = s.clips[s.clips.length - 1];
   #|     if (!c) { el.style.clipPath = ""; return; }
@@ -38,18 +35,28 @@ extern "js" fn js_html_init() -> Unit =
   #| }
 
 ///|
-extern "js" fn js_begin(r : Int32, g : Int32, b : Int32, a : Int32) -> Unit =
-  #| (r, g, b, a) => {
-  #|   const s = globalThis.__moonegui;
+extern "js" fn js_begin(
+  id : String,
+  r : Int32,
+  g : Int32,
+  b : Int32,
+  a : Int32,
+) -> Unit =
+  #| (id, r, g, b, a) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (!s || !s.layer) return;
   #|   s.at = 0;
   #|   s.clips = [];
-  #|   s.layer.style.background = globalThis.__moonegui_rgba(r, g, b, a);
+  #|   s.layer.style.background = reg.rgba(r, g, b, a);
   #| }
 
 ///|
-extern "js" fn js_end() -> Unit =
-  #| () => {
-  #|   const s = globalThis.__moonegui;
+extern "js" fn js_end(id : String) -> Unit =
+  #| (id) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (!s || !s.layer) return;
   #|   while (s.nodes.length > s.at) {
   #|     const gone = s.nodes.pop();
   #|     s.layer.removeChild(gone.el);
@@ -57,27 +64,38 @@ extern "js" fn js_end() -> Unit =
   #| }
 
 ///|
-extern "js" fn js_count() -> Int32 =
-  #| () => globalThis.__moonegui.nodes.length
+extern "js" fn js_count(id : String) -> Int32 =
+  #| (id) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   return s && s.nodes ? s.nodes.length : 0;
+  #| }
 
 ///|
 extern "js" fn js_push_clip(
+  id : String,
   x1 : Double,
   y1 : Double,
   x2 : Double,
   y2 : Double,
 ) -> Unit =
-  #| (x1, y1, x2, y2) => globalThis.__moonegui.clips.push([x1, y1, x2, y2])
+  #| (id, x1, y1, x2, y2) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (s && s.clips) s.clips.push([x1, y1, x2, y2]);
+  #| }
 
 ///|
-extern "js" fn js_pop_clip() -> Unit =
-  #| () => globalThis.__moonegui.clips.pop()
+extern "js" fn js_pop_clip(id : String) -> Unit =
+  #| (id) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (s && s.clips) s.clips.pop();
+  #| }
 
 ///|
-/// A rectangle, filled when the border width is zero and outlined when it is
-/// not, which is the one place a document needs less than a canvas: the border
-/// is drawn inside the box rather than across its edge.
 extern "js" fn js_rect(
+  id : String,
   x : Double,
   y : Double,
   w : Double,
@@ -92,10 +110,12 @@ extern "js" fn js_rect(
   b : Int32,
   a : Int32,
 ) -> Unit =
-  #| (x, y, w, h, nw, ne, se, sw, width, r, g, b, a) => {
-  #|   const s = globalThis.__moonegui;
+  #| (id, x, y, w, h, nw, ne, se, sw, width, r, g, b, a) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (!s || !s.take) return;
   #|   const el = s.take("rect", "div");
-  #|   const paint = globalThis.__moonegui_rgba(r, g, b, a);
+  #|   const paint = reg.rgba(r, g, b, a);
   #|   el.style.cssText =
   #|     "position:absolute;box-sizing:border-box;pointer-events:none" +
   #|     ";left:" + x + "px;top:" + y + "px;width:" + w + "px;height:" + h + "px" +
@@ -108,6 +128,7 @@ extern "js" fn js_rect(
 
 ///|
 extern "js" fn js_circle(
+  id : String,
   x : Double,
   y : Double,
   radius : Double,
@@ -117,10 +138,12 @@ extern "js" fn js_circle(
   b : Int32,
   a : Int32,
 ) -> Unit =
-  #| (x, y, radius, width, r, g, b, a) => {
-  #|   const s = globalThis.__moonegui;
+  #| (id, x, y, radius, width, r, g, b, a) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (!s || !s.take) return;
   #|   const el = s.take("circle", "div");
-  #|   const paint = globalThis.__moonegui_rgba(r, g, b, a);
+  #|   const paint = reg.rgba(r, g, b, a);
   #|   const side = Math.max(0, radius * 2);
   #|   el.style.cssText =
   #|     "position:absolute;box-sizing:border-box;border-radius:50%;pointer-events:none" +
@@ -133,18 +156,24 @@ extern "js" fn js_circle(
   #| }
 
 ///|
-extern "js" fn js_begin_path() -> Unit =
-  #| () => { globalThis.__moonegui.points = []; }
+extern "js" fn js_begin_path(id : String) -> Unit =
+  #| (id) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (s) s.points = [];
+  #| }
 
 ///|
-extern "js" fn js_point(x : Double, y : Double) -> Unit =
-  #| (x, y) => { globalThis.__moonegui.points.push([x, y]); }
+extern "js" fn js_point(id : String, x : Double, y : Double) -> Unit =
+  #| (id, x, y) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (s && s.points) s.points.push([x, y]);
+  #| }
 
 ///|
-/// A path becomes a one element `svg` laid over the page. Its box is the
-/// bounding box of the points, so the coordinates inside it are relative and
-/// the element can still be clipped like any other.
 extern "js" fn js_end_path(
+  id : String,
   closed : Int32,
   width : Double,
   r : Int32,
@@ -153,8 +182,10 @@ extern "js" fn js_end_path(
   a : Int32,
   filled : Int32,
 ) -> Unit =
-  #| (closed, width, r, g, b, a, filled) => {
-  #|   const s = globalThis.__moonegui;
+  #| (id, closed, width, r, g, b, a, filled) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (!s || !s.take) return;
   #|   const points = s.points || [];
   #|   if (points.length === 0) return;
   #|   const pad = Math.max(1, width);
@@ -166,6 +197,7 @@ extern "js" fn js_end_path(
   #|   x1 -= pad; y1 -= pad; x2 += pad; y2 += pad;
   #|   const w = x2 - x1, h = y2 - y1;
   #|   const svg = s.take("path", "svg", "http://www.w3.org/2000/svg");
+  #|   svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   #|   svg.setAttribute("width", w);
   #|   svg.setAttribute("height", h);
   #|   svg.setAttribute("viewBox", "0 0 " + w + " " + h);
@@ -175,7 +207,7 @@ extern "js" fn js_end_path(
   #|   while (svg.firstChild) svg.removeChild(svg.firstChild);
   #|   const shape = document.createElementNS("http://www.w3.org/2000/svg", closed ? "polygon" : "polyline");
   #|   shape.setAttribute("points", points.map((p) => (p[0] - x1) + "," + (p[1] - y1)).join(" "));
-  #|   const paint = globalThis.__moonegui_rgba(r, g, b, a);
+  #|   const paint = reg.rgba(r, g, b, a);
   #|   if (filled) {
   #|     shape.setAttribute("fill", paint);
   #|     shape.setAttribute("stroke", "none");
@@ -192,6 +224,7 @@ extern "js" fn js_end_path(
 
 ///|
 extern "js" fn js_text(
+  id : String,
   x : Double,
   y : Double,
   text : String,
@@ -202,15 +235,127 @@ extern "js" fn js_text(
   b : Int32,
   a : Int32,
 ) -> Unit =
-  #| (x, y, text, size, mono, r, g, b, a) => {
-  #|   const s = globalThis.__moonegui;
+  #| (id, x, y, text, size, mono, r, g, b, a) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (!s || !s.take) return;
   #|   const el = s.take("text", "div");
   #|   el.style.cssText =
   #|     "position:absolute;white-space:pre;pointer-events:none" +
   #|     ";left:" + x + "px;top:" + y + "px" +
-  #|     ";font:" + globalThis.__moonegui_face(size, mono) +
-  #|     ";line-height:1;color:" + globalThis.__moonegui_rgba(r, g, b, a);
+  #|     ";font:" + reg.face(size, mono) +
+  #|     ";line-height:1;color:" + reg.rgba(r, g, b, a);
   #|   if (el.textContent !== text) el.textContent = text;
   #|   const box = el.getBoundingClientRect();
   #|   s.clip(el, x, y, box.width, box.height);
+  #| }
+
+///|
+extern "js" fn js_install_guard(id : String, css : String) -> Unit =
+  #| (id, css) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (!s || !s.el || typeof document === "undefined") return;
+  #|   if (s.guardEl && s.guardEl.parentNode) s.guardEl.parentNode.removeChild(s.guardEl);
+  #|   const style = document.createElement("style");
+  #|   style.setAttribute("data-moonpane-guard", id);
+  #|   style.textContent = css;
+  #|   document.head.appendChild(style);
+  #|   s.guardEl = style;
+  #|   s.onDragStart = (e) => {
+  #|     const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+  #|     if (tag === "img" || tag === "svg" || tag === "canvas" || tag === "a") e.preventDefault();
+  #|   };
+  #|   s.onSelectAll = (e) => {
+  #|     if (!((e.ctrlKey || e.metaKey) && e.key && e.key.toLowerCase() === "a")) return;
+  #|     const t = e.target;
+  #|     const tag = t && t.tagName ? t.tagName.toLowerCase() : "";
+  #|     if (tag === "input" || tag === "textarea") return;
+  #|     const code = t && t.closest ? t.closest("pre, code") : null;
+  #|     e.preventDefault();
+  #|     if (code && globalThis.getSelection) {
+  #|       const range = document.createRange();
+  #|       range.selectNodeContents(code);
+  #|       const sel = globalThis.getSelection();
+  #|       sel.removeAllRanges();
+  #|       sel.addRange(range);
+  #|     }
+  #|   };
+  #|   s.el.addEventListener("dragstart", s.onDragStart);
+  #|   s.el.addEventListener("keydown", s.onSelectAll);
+  #| }
+
+///|
+extern "js" fn js_uninstall_guard(id : String) -> Unit =
+  #| (id) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (!s) return;
+  #|   if (s.guardEl && s.guardEl.parentNode) {
+  #|     s.guardEl.parentNode.removeChild(s.guardEl);
+  #|     s.guardEl = null;
+  #|   }
+  #|   if (s.el && s.onDragStart) s.el.removeEventListener("dragstart", s.onDragStart);
+  #|   if (s.el && s.onSelectAll) s.el.removeEventListener("keydown", s.onSelectAll);
+  #| }
+
+///|
+extern "js" fn js_patch_upsert(
+  id : String,
+  key : String,
+  tag : String,
+  text : String,
+  value : String,
+  aria_label : String,
+) -> Unit =
+  #| (id, key, tag, text, value, ariaLabel) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (!s || !s.layer) return;
+  #|   const map = (s.domMap ||= Object.create(null));
+  #|   let el = map[key];
+  #|   if (!el || el.tagName.toLowerCase() !== tag.toLowerCase()) {
+  #|     const next = document.createElement(tag);
+  #|     next.setAttribute("data-mp-key", key);
+  #|     if (el && el.parentNode) el.parentNode.replaceChild(next, el);
+  #|     else s.layer.appendChild(next);
+  #|     el = next;
+  #|     map[key] = el;
+  #|   }
+  #|   if (ariaLabel) el.setAttribute("aria-label", ariaLabel);
+  #|   if (tag === "input" || tag === "textarea") {
+  #|     if (!s.composing && document.activeElement !== el && el.value !== value) {
+  #|       el.value = value;
+  #|     }
+  #|   } else if (el.textContent !== text) {
+  #|     el.textContent = text;
+  #|   }
+  #| }
+
+///|
+extern "js" fn js_patch_remove(id : String, key : String) -> Unit =
+  #| (id, key) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (!s || !s.domMap) return;
+  #|   const el = s.domMap[key];
+  #|   if (el && el.parentNode) el.parentNode.removeChild(el);
+  #|   delete s.domMap[key];
+  #| }
+
+///|
+extern "js" fn js_patch_move(
+  id : String,
+  key : String,
+  before : String,
+) -> Unit =
+  #| (id, key, before) => {
+  #|   const reg = globalThis.__moonpane;
+  #|   const s = reg && reg.slots[id];
+  #|   if (!s || !s.layer || !s.domMap) return;
+  #|   const el = s.domMap[key];
+  #|   const ref = before ? s.domMap[before] : null;
+  #|   if (!el) return;
+  #|   if (el === ref) return;
+  #|   s.layer.insertBefore(el, ref || null);
   #| }

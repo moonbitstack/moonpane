@@ -1,0 +1,47 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonpane/route"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn parse_route(String) -> Route
+
+pub fn should_intercept_link(String, String, ctrl? : Bool, meta? : Bool, shift? : Bool, alt? : Bool, button? : Int32) -> Bool
+
+// Errors
+
+// Types and methods
+pub struct BrowserRouter {
+}
+pub fn BrowserRouter::new() -> Self
+pub impl RouteHost for BrowserRouter
+
+pub struct MemoryRouter {
+  mut stack : Array[Route]
+  mut cursor : Int32
+}
+pub fn MemoryRouter::len(Self) -> Int32
+pub fn MemoryRouter::new(initial? : Route) -> Self
+pub impl RouteHost for MemoryRouter
+
+#derive(Eq, @debug.Debug)
+pub struct Route {
+  path : String
+  query : String
+  hash : String
+}
+pub fn Route::new(String, query? : String, hash? : String) -> Self
+pub fn Route::to_url(Self) -> String
+
+// Type aliases
+
+// Traits
+pub(open) trait RouteHost {
+  fn current(Self) -> Route
+  fn push(Self, Route) -> Unit
+  fn replace(Self, Route) -> Unit
+  fn back(Self) -> Bool
+  fn forward(Self) -> Bool
+}
