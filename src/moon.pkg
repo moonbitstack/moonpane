@@ -1,0 +1,11 @@
+supported_targets = "js"
+
+import {
+  "moonbitstack/moonknob",
+  "moonbitstack/moonsurf/spec",
+  "moonbitstack/moonpane/web",
+  "moonbitstack/moonpane/html",
+  "moonbitstack/moonpane/canvas",
+  "moonbitstack/moonpane/surf",
+  "moonbitstack/moonpane/route",
+}

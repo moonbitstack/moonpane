@@ -65,9 +65,9 @@
 
   <main class="sheet" id="main">
     <section class="subhead">
-      <p class="kicker" data-en="Catalogue · v0.6.0" data-zh="器物图谱 · v0.6.0">Catalogue · v0.6.0</p>
+      <p class="kicker" data-en="Catalogue · v0.6.1" data-zh="器物图谱 · v0.6.1">Catalogue · v0.6.1</p>
       <h1 class="incised"><span data-en="Every piece," data-zh="诸器尽录，">Every piece,</span> <em data-en="on one sheet." data-zh="同刻一板。">on one sheet.</em></h1>
-      <p class="lede" data-en="6 packages and 176 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build." data-zh="共 6 个子包、176 项公开声明，皆由 pkg.generated.mbti 与就近的文档注释读出。每次构建均自源码重生成此页。">6 packages and 176 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build.</p>
+      <p class="lede" data-en="7 packages and 212 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build." data-zh="共 7 个子包、212 项公开声明，皆由 pkg.generated.mbti 与就近的文档注释读出。每次构建均自源码重生成此页。">7 packages and 212 public declarations, read from pkg.generated.mbti and the doc comments beside each one. The page is generated from the source on every build.</p>
     </section>
 
     <div class="catalogue">
@@ -76,6 +76,7 @@
         <a href="#pkg-canvas" title="moonbitstack/moonpane/canvas">canvas <b>(41)</b></a>
         <a href="#pkg-html" title="moonbitstack/moonpane/html">html <b>(49)</b></a>
         <a href="#pkg-laws" title="moonbitstack/moonpane/laws">laws <b>(12)</b></a>
+        <a href="#pkg-root" title="moonbitstack/moonpane">moonpane <b>(36)</b></a>
         <a href="#pkg-route" title="moonbitstack/moonpane/route">route <b>(11)</b></a>
         <a href="#pkg-surf" title="moonbitstack/moonpane/surf">surf <b>(16)</b></a>
         <a href="#pkg-web" title="moonbitstack/moonpane/web">web <b>(47)</b></a>
@@ -527,6 +528,154 @@
           <div class="decl-row">
             <pre class="decl-sig" data-nocheck>pub fn surrogate_split_safe(Int32, Int32) -&gt; Int32</pre>
             <p class="decl-doc">Adjust a UTF-16 split offset so it never lands inside a low surrogate (`0xDC00..0xDFFF`).</p>
+          </div>
+        </section>
+        <section class="cabinet" data-pkg="moonbitstack/moonpane" id="pkg-root">
+          <div class="cabinet-head"><h2>moonbitstack/moonpane</h2><span class="chip">36 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn mount(&amp;@spec.App, config? : PaneConfig) -&gt; MountedPane</pre>
+            <p class="decl-doc">Mount a `@spec.App` onto a browser container using `config` (defaults to `pane_config`: `#app` in `Html` mode with interaction guard enabled).</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub let pane_config : PaneConfig</pre>
+            <p class="decl-doc">Default pane mounting preset (`#app`, `Html` mode, interaction guard on).</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct MountedPane {
+  config : PaneConfig
+  surface : PaneSurface
+  media : @web.MediaWatcher
+  mut last_time : Double
+  mut disposed : Bool
+}</pre>
+            <p class="decl-doc">Handle returned by `mount` owning a configured browser surface and media watcher. Call `dispose()` to detach listeners, observers, and guards.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MountedPane::config(Self) -&gt; PaneConfig</pre>
+            <p class="decl-doc">Resolved configuration used when mounting this pane.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MountedPane::dispose(Self) -&gt; Unit</pre>
+            <p class="decl-doc">Unlisten, disconnect observers, and mark this pane disposed.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MountedPane::is_disposed(Self) -&gt; Bool</pre>
+            <p class="decl-doc">Whether `dispose()` has already been called on this pane.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MountedPane::step_with(Self, &amp;@spec.App, now~ : Double, dt~ : Double) -&gt; Unit raise @spec.Refused</pre>
+            <p class="decl-doc">Advance `app` by one frame and present it on the mounted surface.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MountedPane::surface(Self) -&gt; PaneSurface</pre>
+            <p class="decl-doc">Underlying backend surface owned by this pane.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MountedPane::surface_handle(Self) -&gt; @spec.SurfaceHandle</pre>
+            <p class="decl-doc">Zero-FFI surface descriptor identifying this mounted pane.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn MountedPane::viewport(Self) -&gt; @spec.Viewport</pre>
+            <p class="decl-doc">Current logical viewport snapshot of this mounted pane.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct PaneConfig {
+  selector : String
+  mode : PaneMode
+  interaction_guard : Bool
+  theme_storage_key : String
+  capture_wheel : Bool
+}</pre>
+            <p class="decl-doc">Configuration for mounting a browser pane surface.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn PaneConfig::element_id(Self) -&gt; String</pre>
+            <p class="decl-doc">Container element id with any leading `#` selector prefix removed.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn PaneConfig::new(selector? : String, mode? : PaneMode, interaction_guard? : Bool, theme_storage_key? : String, capture_wheel? : Bool) -&gt; Self</pre>
+            <p class="decl-doc">Build a `PaneConfig` starting from the standard library preset.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn PaneConfig::resolve(config? : Self, selector? : String, mode? : PaneMode, interaction_guard? : Bool, theme_storage_key? : String, capture_wheel? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</pre>
+            <p class="decl-doc">Merge a `PaneConfig` record with flat call-site overrides using `@moonknob` three-layer precedence (`pane_config` &lt; `config` &lt; flat arguments).</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(all) enum PaneMode {
+  Html
+  Canvas2d
+  WebGpu
+  Offscreen
+}</pre>
+            <p class="decl-doc">Rendering and host surface mode selected when mounting a pane.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub enum PaneSurface {
+  Html(@html.Html)
+  Canvas(@canvas.Canvas)
+  Offscreen(@canvas.OffscreenBridge)
+}</pre>
+            <p class="decl-doc">Active backend surface backing a `MountedPane`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @route {type BrowserRouter}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @canvas {type Canvas}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @surf {type CanvasOp}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @html {type DomNode}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @html {type DomPatch}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @web {type EventBus}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @html {type GuardPolicy}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @html {type Html}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @web {type MediaState}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @web {type MediaWatcher}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @web {type MemoryPicker}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @route {type MemoryRouter}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @canvas {type OffscreenBridge}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @html {type Reconciler}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @route {type Route}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @surf {type SurfCanvasBackend}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @surf {type SurfHtmlBackend}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @canvas {type WorkerState}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @web {trait FilePicker}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @route {trait RouteHost}</pre>
           </div>
         </section>
         <section class="cabinet" data-pkg="moonbitstack/moonpane/route" id="pkg-route">

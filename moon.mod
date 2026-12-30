@@ -1,6 +1,6 @@
 name = "moonbitstack/moonpane"
 
-version = "0.6.0"
+version = "0.6.1"
 
 readme = "README.md"
 
@@ -46,6 +46,7 @@ import {
   "moonbitstack/moonrgba@0.4.0",
   "moonbitstack/moonmath@0.6.0",
   "moonbitstack/moonsync@0.4.0",
+  "moonbitstack/moonknob@0.5.0",
 }
 
 source = "src"

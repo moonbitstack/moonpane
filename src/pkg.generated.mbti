@@ -1,0 +1,106 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonpane"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonpane/canvas",
+  "moonbitstack/moonpane/html",
+  "moonbitstack/moonpane/route",
+  "moonbitstack/moonpane/surf",
+  "moonbitstack/moonpane/web",
+  "moonbitstack/moonsurf/spec",
+}
+
+// Values
+pub fn mount(&@spec.App, config? : PaneConfig) -> MountedPane
+
+pub let pane_config : PaneConfig
+
+// Errors
+
+// Types and methods
+pub struct MountedPane {
+  config : PaneConfig
+  surface : PaneSurface
+  media : @web.MediaWatcher
+  mut last_time : Double
+  mut disposed : Bool
+}
+pub fn MountedPane::config(Self) -> PaneConfig
+pub fn MountedPane::dispose(Self) -> Unit
+pub fn MountedPane::is_disposed(Self) -> Bool
+pub fn MountedPane::step_with(Self, &@spec.App, now~ : Double, dt~ : Double) -> Unit raise @spec.Refused
+pub fn MountedPane::surface(Self) -> PaneSurface
+pub fn MountedPane::surface_handle(Self) -> @spec.SurfaceHandle
+pub fn MountedPane::viewport(Self) -> @spec.Viewport
+
+#derive(Eq, @debug.Debug)
+pub struct PaneConfig {
+  selector : String
+  mode : PaneMode
+  interaction_guard : Bool
+  theme_storage_key : String
+  capture_wheel : Bool
+}
+pub fn PaneConfig::element_id(Self) -> String
+pub fn PaneConfig::new(selector? : String, mode? : PaneMode, interaction_guard? : Bool, theme_storage_key? : String, capture_wheel? : Bool) -> Self
+#callsite(autofill(loc))
+pub fn PaneConfig::resolve(config? : Self, selector? : String, mode? : PaneMode, interaction_guard? : Bool, theme_storage_key? : String, capture_wheel? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PaneMode {
+  Html
+  Canvas2d
+  WebGpu
+  Offscreen
+}
+
+pub enum PaneSurface {
+  Html(@html.Html)
+  Canvas(@canvas.Canvas)
+  Offscreen(@canvas.OffscreenBridge)
+}
+
+// Type aliases
+pub using @route {type BrowserRouter}
+
+pub using @canvas {type Canvas}
+
+pub using @surf {type CanvasOp}
+
+pub using @html {type DomNode}
+
+pub using @html {type DomPatch}
+
+pub using @web {type EventBus}
+
+pub using @html {type GuardPolicy}
+
+pub using @html {type Html}
+
+pub using @web {type MediaState}
+
+pub using @web {type MediaWatcher}
+
+pub using @web {type MemoryPicker}
+
+pub using @route {type MemoryRouter}
+
+pub using @canvas {type OffscreenBridge}
+
+pub using @html {type Reconciler}
+
+pub using @route {type Route}
+
+pub using @surf {type SurfCanvasBackend}
+
+pub using @surf {type SurfHtmlBackend}
+
+pub using @canvas {type WorkerState}
+
+pub using @web {trait FilePicker}
+
+pub using @route {trait RouteHost}
+
+// Traits
