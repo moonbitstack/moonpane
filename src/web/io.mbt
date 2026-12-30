@@ -17,7 +17,7 @@ pub struct MemoryPicker {
 
 ///|
 /// Create a `MemoryPicker` preloaded with an optional file name.
-pub fn MemoryPicker::new(next_open~ : String? = None) -> MemoryPicker {
+pub fn MemoryPicker::new(next_open? : String) -> MemoryPicker {
   { next_open, saved: [], }
 }
 

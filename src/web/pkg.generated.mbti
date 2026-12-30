@@ -105,7 +105,7 @@ pub struct MemoryPicker {
   mut next_open : String?
   saved : Array[(String, String)]
 }
-pub fn MemoryPicker::new(next_open? : String?) -> Self
+pub fn MemoryPicker::new(next_open? : String) -> Self
 pub fn MemoryPicker::saved(Self) -> Array[(String, String)]
 pub impl FilePicker for MemoryPicker
 

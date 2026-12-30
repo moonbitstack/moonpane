@@ -31,7 +31,7 @@ test "resolve_theme_mode handles system, scheduled, and forced high contrast" {
 
 ///|
 test "MemoryPicker implements FilePicker and MediaWatcher implements Closable" {
-  let picker = @web.MemoryPicker::new(next_open=Some("notes.md"))
+  let picker = @web.MemoryPicker::new(next_open="notes.md")
   assert_eq(@web.FilePicker::pick_open(picker, ".md"), Some("notes.md"))
   assert_eq(@web.FilePicker::pick_open(picker, ".md"), None)
   assert_true(@web.FilePicker::pick_save(picker, "out.txt", "hello"))
